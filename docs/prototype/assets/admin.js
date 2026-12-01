@@ -4,7 +4,7 @@
    Cần nạp proto.js trước (LOGO, STORES, PRODUCTS, fmt, toast). */
 const ADMIN_NAV = [
   ['Bán hàng', [['ti-layout-dashboard', 'Tổng quan', 'admin-dashboard.html'], ['ti-receipt', 'Đơn hàng', 'admin-orders.html', '6'], ['ti-file-invoice', 'Báo giá', 'admin-quotes.html', '3'], ['ti-building-store', 'Bán tại showroom', 'admin-pos.html'], ['ti-arrow-back-up', 'Đổi trả', 'admin-returns.html'], ['ti-users', 'Khách hàng & bảng giá', 'admin-customers.html']]],
-  ['Sản phẩm', [['ti-package', 'Sản phẩm', 'admin-products.html'], ['ti-discount-2', 'Khuyến mãi', 'admin-promotions.html'], ['ti-photo', 'Banner, bài viết, dự án', 'admin-content.html']]],
+  ['Sản phẩm', [['ti-package', 'Sản phẩm', 'admin-products.html'], ['ti-report-money', 'Bảng giá nhà cung cấp', 'admin-prices.html'],['ti-discount-2', 'Khuyến mãi', 'admin-promotions.html'], ['ti-photo', 'Banner, bài viết, dự án', 'admin-content.html']]],
   ['Kho', [['ti-building-warehouse', 'Cổng Kho', 'admin-kho.html', '5']]],
   ['Lắp đặt & bảo hành', [['ti-calendar-event', 'Lịch lắp đặt', 'admin-install-calendar.html', '4'], ['ti-tool', 'Phiếu lắp đặt', 'admin-install-tickets.html'], ['ti-shield-check', 'Bảo hành', 'admin-warranty.html', '2']]],
   ['Nhân sự', [['ti-users-group', 'Cổng Nhân sự', 'admin-ns.html']]],

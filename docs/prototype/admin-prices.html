@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../gate.js"></script>
+<title>Quản trị — Bảng giá nhà cung cấp (prototype)</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/techhomes.css">
+<link rel="stylesheet" href="assets/admin.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/proto.js"></script>
+<script src="assets/admin.js"></script>
+<script src="assets/price-reader.js"></script>
+<style>
+  .pick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .drop.over{border-color:var(--brand);background:var(--brand-soft,#fdf0f1)}
+  .kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;text-align:left}
+  .kinds div{border:1px solid var(--border);border-radius:var(--radius-sm,8px);padding:12px;font-size:13px;color:var(--muted)}
+  .kinds b{display:block;color:var(--ink);margin-bottom:4px}
+  .pane[hidden]{display:none}
+  table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dl{color:#7a4d00}
+  #trRows td:nth-child(3){min-width:300px}
+  .more{padding:10px 12px;font-size:13px;color:var(--muted)}
+  textarea.codes{width:100%;min-height:150px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--border);border-radius:8px;padding:10px}
+  .hist td{font-size:12.5px}
+  @media (max-width:760px){.kinds{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="admin">
+<div class="app-shell">
+  <aside class="app-sidebar" id="side"></aside>
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="row-flex"><button class="menu-btn" onclick="toggleSide()"><i class="ti ti-menu-2"></i></button><h1>Bảng giá nhà cung cấp</h1></div>
+      <div class="row-flex" id="topActs" hidden>
+        <button class="btn btn-outline btn-sm" onclick="pickDir()"><i class="ti ti-folder-open"></i> Đọc lại thư mục</button>
+        <button class="btn btn-primary btn-sm" onclick="exportCsv()"><i class="ti ti-download"></i> Xuất CSV</button>
+      </div>
+    </header>
+    <main class="app-content">
+
+      <!-- Bước 1: chọn file. Đọc ngay trên trình duyệt, không tải dữ liệu giá lên đâu cả. -->
+      <section class="panel" id="start">
+        <div class="drop" id="drop">
+          <i class="ti ti-file-spreadsheet"></i><br>
+          <b style="color:var(--ink)">Kéo thả thư mục bảng giá vào đây</b><br>
+          Ví dụ thư mục <span class="mono">docs/data/price</span> — đọc mọi file .xlsx bên trong, kể cả thư mục con
+          <div class="pick">
+            <button class="btn btn-primary" onclick="pickDir()"><i class="ti ti-folder-open"></i> Chọn thư mục</button>
+            <button class="btn btn-outline" onclick="pickFiles()"><i class="ti ti-files"></i> Chọn file Excel</button>
+          </div>
+          <div id="loading" class="muted" style="margin-top:12px" hidden></div>
+        </div>
+        <div class="kinds">
+          <div><b>Bảng giá tổng hợp</b>Sheet "DỮ LIỆU GIÁ" do app Nhập &amp; Duyệt ghi. Nguồn chính: lấy dòng <i>Đang áp dụng</i>, giữ bản cũ làm lịch sử.</div>
+          <div><b>Bản duyệt từng hãng</b>File <span class="mono">*_DUYET_*.xlsx</span> trong thư mục <span class="mono">_CU</span>. Lấy dòng <i>Duyệt</i>; dòng <i>Sửa</i> dùng giá đã sửa; dòng <i>Lỗi</i> bỏ qua.</div>
+          <div><b>File gốc của hãng</b>PDF, Excel gốc (Hafele, Blum, Elica…): mỗi hãng một kiểu, chưa đọc giá. Phải qua bước Nhập &amp; Duyệt (AI đọc, người duyệt) rồi mới lên bảng.</div>
+        </div>
+        <input type="file" id="inDir" webkitdirectory multiple hidden>
+        <input type="file" id="inFiles" accept=".xlsx,.xls" multiple hidden>
+      </section>
+
+      <!-- Bước 2: tra giá -->
+      <section id="main" hidden>
+        <div class="stat-grid" id="stats"></div>
+        <div style="margin:4px 0 14px"><div class="tabs" id="tabs">
+          <button data-p="tra" class="active">Tra giá</button><button data-p="web">Lấy giá cho sản phẩm web</button><button data-p="nhieu">Tra nhiều mã</button><button data-p="file">File đã đọc</button>
+        </div></div>
+
+        <div class="pane" id="p-tra">
+          <div class="toolbar">
+            <input type="search" id="q" placeholder="Tìm mã (533.09.989 hoặc 53309989), tên, ngành hàng…" autofocus>
+            <select id="fHang"></select>
+            <label class="row-flex" style="font-size:13px;font-weight:600;gap:6px"><input type="checkbox" id="showDl"> Hiện giá đại lý <span class="muted" style="font-weight:400">(Quản lý)</span></label>
+          </div>
+          <div class="panel" style="padding:6px 8px"><div class="table-scroll"><table class="data wide">
+            <thead id="trHead"></thead><tbody id="trRows"></tbody></table></div><div class="more" id="trMore"></div></div>
+        </div>
+
+        <div class="pane" id="p-web" hidden>
+          <div class="box-note" style="margin-top:0">So mã hàng của sản phẩm trên website với bảng giá hãng (giá niêm yết có VAT). Bản thật: bấm <b>Áp giá</b> là cập nhật giá niêm yết của sản phẩm, giá bán tính lại theo % giảm đang chạy, ghi nhật ký thao tác.</div>
+          <div class="toolbar"><select id="fWeb"><option value="">Mọi trạng thái</option><option value="lech">Giá lệch</option><option value="khop">Khớp</option><option value="none">Chưa có trong bảng giá</option></select>
+            <button class="btn btn-primary btn-sm" onclick="applyAll()"><i class="ti ti-check"></i> Áp giá cho mọi mã lệch</button></div>
+          <div class="panel" style="padding:6px 8px"><div class="table-scroll"><table class="data wide">
+            <thead><tr><th>Sản phẩm</th><th>Mã</th><th class="num">Giá niêm yết web</th><th class="num">Giá NY hãng (có VAT)</th><th class="num">Chênh</th><th>Hiệu lực · nguồn</th><th></th></tr></thead>
+            <tbody id="webRows"></tbody></table></div></div>
+        </div>
+
+        <div class="pane" id="p-nhieu" hidden>
+          <div class="grid-2" style="align-items:start">
+            <div class="panel"><b>Dán danh sách mã</b><p class="muted" style="margin:4px 0 10px;font-size:13px">Mỗi dòng một mã, thêm số lượng sau dấu tab hoặc khoảng trắng nếu cần. Dán thẳng từ Excel được.</p>
+              <textarea class="codes" id="codes" placeholder="533.09.989	2&#10;538.01.111	1&#10;MI7502ES	3"></textarea>
+              <div class="row-flex" style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="multi()"><i class="ti ti-search"></i> Lấy giá</button><button class="btn btn-outline btn-sm" onclick="copyMulti()"><i class="ti ti-copy"></i> Chép kết quả</button></div></div>
+            <div class="panel" style="padding:6px 8px"><div class="table-scroll"><table class="data">
+              <thead><tr><th>Mã</th><th>Hãng · tên</th><th class="num">SL</th><th class="num">Giá NY có VAT</th><th class="num">Thành tiền</th></tr></thead>
+              <tbody id="multiRows"><tr><td colspan="5" class="muted">Chưa có mã.</td></tr></tbody></table></div></div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-file" hidden>
+          <div class="panel" style="padding:6px 8px"><div class="table-scroll"><table class="data wide">
+            <thead><tr><th>File</th><th>Loại</th><th>Nguồn · hiệu lực</th><th class="num">Dòng lấy giá</th><th>Ghi chú</th></tr></thead>
+            <tbody id="fileRows"></tbody></table></div></div>
+          <div id="dangDung"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="modal-overlay" id="dlg" style="display:none" onclick="if(event.target===this)closeModal('dlg')"><div class="modal modal-lg" style="max-height:90vh;overflow:auto"></div></div>
+
+<script>
+renderAdmin('admin-prices.html');
+const $ = s => document.querySelector(s);
+const vnd = n => n == null ? '<span class="muted">—</span>' : n.toLocaleString('vi-VN');
+const day = t => t ? new Date(t).toLocaleDateString('vi-VN') : '';
+const pc = v => v == null ? '' : Math.round(v * 1000) / 10 + '%';
+const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let BOOKS = [], IDX = null, SKIPPED = [], view = [];
+
+/* ---- đọc file ---- */
+function pickDir() { $('#inDir').click(); }
+function pickFiles() { $('#inFiles').click(); }
+$('#inDir').onchange = e => load([...e.target.files]);
+$('#inFiles').onchange = e => load([...e.target.files]);
+const drop = $('#drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = async e => { e.preventDefault(); drop.classList.remove('over'); load(await dropped(e.dataTransfer.items)); };
+async function dropped(items) {   // thả cả thư mục: duyệt cây thư mục
+  const out = [], walk = async en => {
+    if (en.isFile) out.push(await new Promise(r => en.file(f => { Object.defineProperty(f, 'webkitRelativePath', { value: en.fullPath.slice(1) }); r(f); })));
+    else { const rd = en.createReader(); let batch; do { batch = await new Promise(r => rd.readEntries(r)); for (const c of batch) await walk(c); } while (batch.length); }
+  };
+  const entries = [...items].map(it => it.webkitGetAsEntry?.()).filter(Boolean);   // lấy entry trước khi await, sau đó items hết hiệu lực
+  for (const en of entries) await walk(en);
+  return out;
+}
+async function load(files) {
+  if (!files.length) return;
+  const xl = files.filter(f => /\.xlsx?$/i.test(f.name) && !f.name.startsWith('~$'));
+  SKIPPED = files.filter(f => !xl.includes(f) && !f.name.startsWith('.')).map(f => ({ file: f.name, path: f.webkitRelativePath || f.name, kind: 'goc', label: /\.pdf$/i.test(f.name) ? 'PDF của hãng, chưa đọc' : 'Không phải Excel', rows: [] }));
+  const st = $('#loading'); st.hidden = false; BOOKS = [];
+  for (const [i, f] of xl.entries()) {
+    st.textContent = `Đang đọc ${i + 1}/${xl.length}: ${f.name}`;
+    await new Promise(r => setTimeout(r));   // nhường trình duyệt vẽ lại
+    try { BOOKS.push({ ...PriceReader.readWorkbook(XLSX, XLSX.read(await f.arrayBuffer(), { cellDates: true }), f.name), path: f.webkitRelativePath || f.name }); }
+    catch (err) { BOOKS.push({ file: f.name, path: f.webkitRelativePath || f.name, kind: 'loi', label: 'Không mở được: ' + err.message, rows: [] }); }
+  }
+  IDX = PriceReader.buildIndex(BOOKS);
+  st.hidden = true;
+  if (!IDX.items.length) { toast('Không thấy bảng giá đã chuẩn hoá trong các file đã chọn'); return; }
+  $('#start').hidden = true; $('#main').hidden = false; $('#topActs').hidden = false;
+  stats(); $('#fHang').innerHTML = `<option value="">Mọi hãng (${IDX.hangs.length})</option>` + IDX.hangs.map(h => `<option>${escH(h)}</option>`).join('');
+  drawTra(); drawWeb(); drawFiles();
+}
+
+function stats() {
+  const n = k => BOOKS.filter(b => b.kind === k).length;
+  const rows = BOOKS.reduce((a, b) => a + b.rows.length, 0);
+  const raw = n('goc') + SKIPPED.filter(s => /PDF/.test(s.label)).length;
+  const newest = Math.max(...IDX.items.map(i => i.hieuLuc || 0));
+  $('#stats').innerHTML = `
+    <div class="stat-card"><div class="label">Mã có giá</div><div class="value">${IDX.items.length.toLocaleString('vi-VN')}</div><div class="kpi-trend">${rows.toLocaleString('vi-VN')} dòng giá đã đọc · gộp theo hãng + mã</div></div>
+    <div class="stat-card"><div class="label">Hãng</div><div class="value">${IDX.hangs.length}</div><div class="kpi-trend">Hiệu lực mới nhất ${day(newest)}</div></div>
+    <div class="stat-card"><div class="label">File đã đọc</div><div class="value">${n('tong') + n('duyet')}</div><div class="kpi-trend">${n('tong')} bảng tổng hợp · ${n('duyet')} bản duyệt</div></div>
+    <div class="stat-card ${raw ? 'bad' : ''}" onclick="tab('file')"><div class="label">File gốc chưa chuẩn hoá</div><div class="value">${raw}</div><div class="kpi-trend">PDF, Excel gốc của hãng · bấm để xem</div></div>`;
+}
+
+/* ---- tab ---- */
+function tab(p) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.p === p)); document.querySelectorAll('.pane').forEach(x => x.hidden = x.id !== 'p-' + p); }
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.dataset.p); };
+
+/* ---- tra giá ---- */
+const LIMIT = 200;
+function drawTra() {
+  const dl = $('#showDl').checked, q = PriceReader.normText($('#q').value.trim()), qc = PriceReader.normCode($('#q').value), h = $('#fHang').value;
+  view = IDX.items.filter(i => (!h || i.hang === h) && (!q || i.search.includes(q) || (qc.length >= 3 && i.key.includes(qc))));
+  if (qc) view.sort((a, b) => (b.key === qc) - (a.key === qc) || (b.key.startsWith(qc)) - (a.key.startsWith(qc)));   // khớp đúng mã lên đầu
+  $('#trHead').innerHTML = `<tr><th>Hãng</th><th>Mã hàng</th><th>Tên sản phẩm</th><th>ĐVT</th><th class="num">NY chưa VAT</th><th class="num">NY có VAT</th>${dl ? '<th class="num">ĐL chưa VAT</th><th class="num">% CK</th>' : ''}<th>Hiệu lực</th><th>Nguồn</th></tr>`;
+  $('#trRows').innerHTML = view.slice(0, LIMIT).map((i, n) => `<tr class="row-link" onclick="detail(${n})">
+    <td><span class="chip">${escH(i.hang)}</span></td><td class="mono">${escH(i.ma)}</td>
+    <td>${escH(i.ten)}<span class="sub-muted">${escH([i.nganh, i.dong, i.quyCach].filter(Boolean).join(' · '))}</span></td><td>${escH(i.dvt)}</td>
+    <td class="num">${vnd(i.nyChua)}</td><td class="num"><b>${vnd(i.nyCo)}</b></td>
+    ${dl ? `<td class="num dl">${vnd(i.dlChua)}</td><td class="num dl">${pc(i.ck)}</td>` : ''}
+    <td>${day(i.hieuLuc)}</td><td>${i.loai === 'tong' ? '<span class="badge green">Tổng hợp</span>' : '<span class="badge blue">Bản duyệt</span>'}${i.history.length > 1 ? ` <span class="muted" title="Số dòng giá của mã này">×${i.history.length}</span>` : ''}</td></tr>`).join('')
+    || `<tr><td colspan="10" class="muted">Không có mã khớp. Mã mới của hãng chưa qua Nhập &amp; Duyệt sẽ không có ở đây.</td></tr>`;
+  $('#trMore').textContent = view.length > LIMIT ? `Hiện ${LIMIT} / ${view.length.toLocaleString('vi-VN')} mã. Gõ thêm để lọc, hoặc Xuất CSV để lấy đủ.` : `${view.length.toLocaleString('vi-VN')} mã`;
+}
+let tmr; $('#q').oninput = () => { clearTimeout(tmr); tmr = setTimeout(drawTra, 120); };
+$('#fHang').onchange = drawTra; $('#showDl').onchange = drawTra;
+
+function detail(n) {
+  const i = view[n], dl = $('#showDl').checked, src = IDX.srcMap[i.nguon] || {};
+  window._ma = i.ma;
+  openModal('dlg', `<h3>${escH(i.ten)}</h3><p class="sub">${escH(i.hang)} · mã <span class="mono">${escH(i.ma)}</span>${i.maPhu ? ' · mã phụ ' + escH(i.maPhu) : ''}</p>
+    <div class="detail-grid" style="margin:12px 0">
+      <div class="kv"><span>Giá niêm yết chưa VAT</span><b>${vnd(i.nyChua)}</b></div><div class="kv"><span>VAT</span><b>${pc(i.vat ?? .08)}</b></div>
+      <div class="kv"><span>Giá niêm yết có VAT</span><b>${vnd(i.nyCo)}</b></div>
+      ${dl ? `<div class="kv"><span>Giá đại lý chưa VAT</span><b class="dl">${vnd(i.dlChua)}</b></div><div class="kv"><span>% CK đại lý</span><b class="dl">${pc(i.ck)}</b></div>` : ''}
+      <div class="kv"><span>Hiệu lực từ</span><b>${day(i.hieuLuc)}</b></div>
+      <div class="kv"><span>Ngành · dòng</span><b>${escH([i.nganh, i.dong].filter(Boolean).join(' · ') || '—')}</b></div>
+      <div class="kv"><span>Quy cách · màu · ĐVT</span><b>${escH([i.quyCach, i.mau, i.dvt].filter(Boolean).join(' · ') || '—')}</b></div>
+      <div class="kv"><span>Nằm ở</span><b>${escH(i.viTri || '—')} ${/^https:\/\//.test(i.fileGoc) ? `· <a href="${escH(i.fileGoc)}" target="_blank" rel="noopener">mở file gốc ↗</a>` : ''}</b></div>
+    </div>
+    ${i.calc ? `<div class="box-note">Giá tính ra (hãng không ghi): ${escH(i.calc)}</div>` : ''}
+    ${i.ghiChu ? `<div class="box-note">Ghi chú: ${escH(i.ghiChu)}</div>` : ''}
+    ${src.chinhSach ? `<div class="box-note">Chính sách ${escH(i.hang)}: ${escH(src.chinhSach)}</div>` : ''}
+    <h4 style="margin:16px 0 6px">Lịch sử giá</h4>
+    <div class="table-scroll"><table class="data hist"><thead><tr><th>Hiệu lực</th><th class="num">NY có VAT</th>${dl ? '<th class="num">ĐL chưa VAT</th>' : ''}<th>Trạng thái</th><th>File</th></tr></thead><tbody>
+      ${i.history.map(r => `<tr><td>${day(r.hieuLuc)}</td><td class="num">${vnd(r.nyCo)}</td>${dl ? `<td class="num">${vnd(r.dlChua)}</td>` : ''}<td>${escH(r.trangThai)}${r.danhDau ? ' · ' + escH(r.danhDau) : ''}</td><td class="muted">${escH(r.phienBan || r.file)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="actions"><button class="btn btn-outline" onclick="navigator.clipboard?.writeText(window._ma);toast('Đã chép mã')"><i class="ti ti-copy"></i> Chép mã</button>
+      <button class="btn btn-primary" onclick="closeModal('dlg');toast('Đã thêm ' + window._ma + ' vào báo giá đang soạn')"><i class="ti ti-file-invoice"></i> Thêm vào báo giá</button></div>`);
+}
+
+/* ---- lấy giá cho sản phẩm web (PRODUCTS trong proto.js) ---- */
+let WEB = [];
+const sameBrand = (hang, brand) => PriceReader.normText(hang).includes(PriceReader.normText(brand));
+function drawWeb() {
+  WEB = PRODUCTS.map(p => {
+    const hit = PriceReader.lookup(IDX, p.code).sort((a, b) => sameBrand(b.hang, p.brand) - sameBrand(a.hang, p.brand))[0];
+    const web = p.old || p.price, diff = hit?.nyCo != null ? hit.nyCo - web : null;
+    return { p, hit, web, diff, st: !hit ? 'none' : Math.abs(diff) <= 1000 ? 'khop' : 'lech' };   // lệch ≤ 1.000đ = làm tròn, coi như khớp
+  });
+  const f = $('#fWeb').value;
+  $('#webRows').innerHTML = WEB.filter(w => !f || w.st === f).map(w => `<tr>
+    <td><div class="row-flex" style="flex-wrap:nowrap"><img class="th-img" src="${w.p.img}" alt=""><span><b>${escH(w.p.name)}</b><span class="sub-muted">${escH(w.p.brand)} · ${escH(w.p.type)}</span></span></div></td>
+    <td class="mono">${escH(w.p.code)}</td><td class="num">${vnd(w.web)}</td>
+    <td class="num">${w.hit ? `<b>${vnd(w.hit.nyCo)}</b>` : '<span class="muted">—</span>'}</td>
+    <td class="num">${w.st === 'none' ? '' : w.st === 'khop' ? '<span class="badge green">Khớp</span>' : `<span style="color:${w.diff > 0 ? 'var(--danger)' : 'var(--ok)'}">${w.diff > 0 ? '+' : ''}${vnd(w.diff)}</span>`}</td>
+    <td>${w.hit ? `${day(w.hit.hieuLuc)} · ${escH(w.hit.hang)}` : '<span class="badge amber">Chưa có trong bảng giá</span>'}</td>
+    <td>${w.st === 'lech' ? `<button class="btn btn-outline btn-sm" onclick="toast('Đã áp giá niêm yết ${w.hit.nyCo.toLocaleString('vi-VN')}đ cho ${escH(w.p.code)}')">Áp giá</button>` : ''}</td></tr>`).join('');
+}
+$('#fWeb').onchange = drawWeb;
+function applyAll() { const n = WEB.filter(w => w.st === 'lech').length; toast(n ? `Đã áp giá niêm yết mới cho ${n} sản phẩm · ghi nhật ký thao tác` : 'Không có mã lệch giá'); }
+
+/* ---- tra nhiều mã ---- */
+let MULTI = [];
+function multi() {
+  MULTI = $('#codes').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(.+?)(?:[\t ;,]+(\d+))?$/), code = m[1].trim(), q = +(m[2] || 1);
+    return { code, q, hit: PriceReader.lookup(IDX, code)[0] };
+  });
+  const total = MULTI.reduce((a, r) => a + (r.hit?.nyCo || 0) * r.q, 0), miss = MULTI.filter(r => !r.hit).length;
+  $('#multiRows').innerHTML = MULTI.map(r => `<tr><td class="mono">${escH(r.code)}</td><td>${r.hit ? `<span class="chip">${escH(r.hit.hang)}</span> ${escH(r.hit.ten)}` : '<span class="badge amber">Không có trong bảng giá</span>'}</td>
+    <td class="num">${r.q}</td><td class="num">${r.hit ? vnd(r.hit.nyCo) : ''}</td><td class="num">${r.hit ? vnd(r.hit.nyCo * r.q) : ''}</td></tr>`).join('')
+    + `<tr><td colspan="4"><b>Tổng giá niêm yết</b>${miss ? ` <span class="muted">· ${miss} mã chưa có giá</span>` : ''}</td><td class="num"><b>${vnd(total)}</b></td></tr>`;
+}
+function copyMulti() {
+  if (!MULTI.length) return toast('Chưa có kết quả');
+  const tsv = ['Mã\tHãng\tTên\tSL\tGiá NY có VAT\tThành tiền', ...MULTI.map(r => [r.code, r.hit?.hang || '', r.hit?.ten || 'không có', r.q, r.hit?.nyCo ?? '', r.hit ? r.hit.nyCo * r.q : ''].join('\t'))].join('\n');
+  navigator.clipboard?.writeText(tsv).then(() => toast('Đã chép, dán vào Excel được'));
+}
+
+/* ---- file đã đọc ---- */
+function drawFiles() {
+  const kindBadge = { tong: 'green', duyet: 'blue', dangdung: 'gray', goc: 'amber', loi: 'red' };
+  $('#fileRows').innerHTML = [...BOOKS, ...SKIPPED].map(b => `<tr><td><b>${escH(b.file)}</b><span class="sub-muted">${escH(b.path && b.path !== b.file ? b.path : '')}</span></td>
+    <td><span class="badge ${kindBadge[b.kind]}">${escH(b.label)}</span></td>
+    <td>${escH(b.nguon || '')} ${b.hieuLuc ? '· ' + day(b.hieuLuc) : ''}</td>
+    <td class="num">${b.rows.length ? b.rows.length.toLocaleString('vi-VN') : ''}</td>
+    <td class="muted" style="font-size:12.5px">${b.skip ? `Bỏ ${b.skip['Lỗi']} dòng lỗi, ${b.skip['Chưa duyệt']} dòng chưa duyệt. ` : ''}${escH(b.note || '')}${b.kind === 'goc' ? 'Cần qua Nhập &amp; Duyệt trước khi lấy giá.' : ''}</td></tr>`).join('');
+  const dd = BOOKS.find(b => b.kind === 'dangdung');
+  $('#dangDung').innerHTML = dd ? `<h3 style="margin:18px 0 8px;font-size:15px">Đối chiếu với "${escH(dd.title)}"</h3><p class="muted" style="margin:0 0 8px;font-size:13px">${escH(dd.summary)}</p>
+    <div class="panel" style="padding:6px 8px"><div class="table-scroll"><table class="data"><thead><tr><th>Hãng</th><th>File đang áp dụng</th><th>Hiệu lực</th><th class="num">Số mã theo bảng</th><th class="num">Số mã đọc được</th></tr></thead><tbody>
+    ${dd.list.map(r => { const got = IDX.items.filter(i => i.nguon === r.nguon).length; return `<tr><td>${escH(r.hang)}</td><td>${escH(r.fileGoc)}</td><td>${day(r.hieuLuc)}</td><td class="num">${vnd(r.soMa)}</td><td class="num" style="${got < r.soMa ? 'color:var(--danger)' : ''}">${vnd(got)}</td></tr>`; }).join('')}</tbody></table></div></div>` : '';
+}
+
+/* ---- xuất CSV theo bộ lọc đang xem ---- */
+function exportCsv() {
+  const dl = $('#showDl').checked, cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['Hãng', 'Mã hàng', 'Tên sản phẩm', 'Ngành hàng', 'ĐVT', 'Giá NY chưa VAT', 'VAT', 'Giá NY có VAT', ...(dl ? ['Giá ĐL chưa VAT', '% CK'] : []), 'Hiệu lực từ', 'Mã nguồn', 'Vị trí trong file'];
+  const rows = view.map(i => [i.hang, i.ma, i.ten, i.nganh, i.dvt, i.nyChua, i.vat, i.nyCo, ...(dl ? [i.dlChua, i.ck] : []), day(i.hieuLuc), i.nguon, i.viTri]);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `bang-gia_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  toast(`Đã xuất ${view.length.toLocaleString('vi-VN')} mã`);
+}
+</script>
+</body>
+</html>

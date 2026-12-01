@@ -3,102 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="../gate.js"></script>
-<title>Bếp từ Häfele HC-I7326B 533.09.989 — Techhomes (prototype)</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="assets/techhomes.css">
-<link rel="stylesheet" href="assets/shop.css">
+<title>Sản phẩm · Techhomes (prototype)</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/web.css">
 <script src="assets/proto.js"></script>
+<script src="assets/web.js"></script>
 </head>
-<body class="shop">
-<div id="chrome-top"></div>
-
-<main id="main" class="container">
-  <nav class="crumbs" aria-label="Đường dẫn"><a href="home.html">Trang chủ</a><span>/</span><a href="category.html">Thiết bị bếp</a><span>/</span><a href="category.html">Bếp từ</a><span>/</span><b>HC-I7326B</b></nav>
-
-  <section class="pdp" style="margin-top:18px">
-    <div class="gallery">
-      <div class="gallery__main"><img id="main-img" src="assets/img/p/5.jpg" alt="Bếp từ 2 vùng nấu Häfele HC-I7326B"></div>
-      <div class="gallery__thumbs" id="thumbs"></div>
-    </div>
-
-    <div class="pdp__info">
-      <span class="eyebrow eyebrow--muted">Häfele · Bếp từ</span> <span class="tag" style="margin-left:6px">Bán chạy</span>
-      <h1>Bếp từ 2 vùng nấu Häfele HC-I7326B</h1>
-      <div class="pdp__meta"><span>Mã hàng <b>533.09.989</b></span><span>Bảo hành <b>theo hãng</b></span><span>Đã bán <b>126</b></span></div>
-
-      <div class="pdp__price">
-        <div class="now">18.472.999đ</div>
-        <div class="row"><s>Giá niêm yết 26.389.999đ</s><em>−30% · tiết kiệm 7.917.000đ</em><span>Đã gồm VAT</span></div>
-        <p class="trade-note"><i class="ti ti-building-skyscraper"></i> Nhà thầu, kiến trúc sư: <a href="#">đăng nhập</a> để xem giá theo nhóm, hoặc <a href="#" onclick="event.preventDefault();openForm('quote')">yêu cầu báo giá số lượng</a>.</p>
-      </div>
-
-      <div class="opt">
-        <span class="opt__h">Màu mặt kính</span>
-        <div class="choice" id="color"></div>
-      </div>
-      <div class="opt">
-        <span class="opt__h">Dịch vụ kèm theo</span>
-        <label class="addon"><input type="checkbox" checked onchange="toast(this.checked?'Đã thêm lắp đặt tận nơi':'Bỏ lắp đặt')"><span><b>Lắp đặt tận nơi · 350.000đ</b><br>Thợ Techhomes khoét đá, đấu điện, chạy thử. Nghiệm thu có ảnh, phiếu bảo hành ghi số serial. (Phí minh hoạ — theo biểu phí của Techhomes.)</span></label>
-        <label class="addon"><input type="checkbox"><span><b>Khảo sát trước khi lắp</b><br>Thợ đến đo mặt đá, nguồn điện; báo phí phát sinh trước khi làm.</span></label>
-      </div>
-
-      <div class="buy">
-        <span class="qty"><button onclick="q(-1)" aria-label="Giảm">−</button><input id="qty" value="1" aria-label="Số lượng" readonly><button onclick="q(1)" aria-label="Tăng">+</button></span>
-        <a class="btn btn--dark" href="cart.html">Thêm vào giỏ</a>
-        <a class="btn btn--line" href="cart.html">Mua ngay · giao trong ngày tại TP.HCM</a>
-      </div>
-      <div class="pdp__links">
-        <button onclick="openForm('install')"><i class="ti ti-calendar-event"></i>Đặt lịch lắp đặt</button>
-        <a href="#"><i class="ti ti-file-type-pdf"></i>Catalogue & bản vẽ</a>
-        <a href="tel:0988128302"><i class="ti ti-phone"></i>Gọi tư vấn 0988 128 302</a>
-      </div>
-      <div class="stock" id="stock"></div>
-
-      <div class="accordion pdp__acc">
-        <details open><summary>Thông số kỹ thuật</summary><div class="rte">
-          <table class="spec">
-            <tr><td>Mã hàng Häfele</td><td>533.09.989</td></tr>
-            <tr><td>Số vùng nấu</td><td>2 vùng từ</td></tr>
-            <tr><td>Kích thước mặt kính</td><td>Theo catalogue hãng (admin nhập)</td></tr>
-            <tr><td>Kích thước khoét đá</td><td>Theo catalogue hãng (admin nhập)</td></tr>
-            <tr><td>Tổng công suất</td><td>Theo catalogue hãng (admin nhập)</td></tr>
-          </table>
-          <p style="margin-top:10px;font-size:13px;color:var(--muted)">Thông số lấy từ file dữ liệu khi nhập Excel; mỗi loại hàng có bộ thông số riêng (bếp: số vùng nấu; ray: tải trọng, chiều dài; khóa: kiểu mở).</p>
-        </div></details>
-        <details><summary>Mô tả</summary><div class="rte">Đoạn mô tả do Techhomes viết hoặc lấy từ hãng: công nghệ, tính năng an toàn, cách dùng. Có thể chèn ảnh công trình đã lắp và video hướng dẫn.</div></details>
-        <details><summary>Tài liệu tải về</summary><div class="rte"><div class="doc-links">
-          <a href="#"><i class="ti ti-file-type-pdf"></i>Catalogue Häfele (PDF)</a>
-          <a href="#"><i class="ti ti-ruler-measure"></i>Bản vẽ kích thước khoét đá (PDF)</a>
-          <a href="#"><i class="ti ti-book"></i>Hướng dẫn sử dụng tiếng Việt (PDF)</a></div></div></details>
-        <details><summary>Giao hàng, lắp đặt & bảo hành</summary><div class="rte">Giao trong ngày tại TP.HCM khi còn hàng ở showroom. Lắp đặt theo biểu phí công khai. Bảo hành theo hãng, tra bằng số serial hoặc số điện thoại; gửi yêu cầu bảo hành trên web.</div></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec sec--flush">
-    <header class="sec-head"><span class="eyebrow eyebrow--accent">Trọn bộ căn bếp</span><h2 class="title">Thường mua kèm</h2></header>
-    <div class="grid grid--hair" id="combo"></div>
-  </section>
-  <section class="sec">
-    <header class="sec-head"><span class="eyebrow eyebrow--accent">Cùng loại</span><h2 class="title">Bếp & thiết bị nấu khác</h2></header>
-    <div class="grid grid--hair" id="rel"></div>
-  </section>
-</main>
-
-<div id="chrome-bottom"></div>
-<script>
-renderChrome('product.html');
-const P0 = PRODUCTS[0];
-const THUMBS = [[P0.img, '', ''], [null, 'ruler-measure', 'Bản vẽ'], [null, 'video', 'Video'], [null, 'photo', 'Công trình']];
-document.getElementById('thumbs').innerHTML = THUMBS.map(([src, ic, t], i) => `<button class="${i ? '' : 'on'}" aria-label="${t || 'Ảnh sản phẩm'}" onclick="${src ? '' : `toast('${t}: admin tải lên trong phần sản phẩm')`}">${src ? `<img src="${src}" alt="">` : `<i class="ti ti-${ic}"></i><small>${t}</small>`}</button>`).join('');
-document.getElementById('color').innerHTML = [['Đen', 'Mã 533.09.989'], ['Xám đá', 'Đặt hàng 3–5 ngày']].map(([t, s], i) =>
-  `<button class="${i ? '' : 'on'}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${t}<small>${s}</small></button>`).join('');
-document.getElementById('stock').innerHTML = STORES.map((s, i) => [s, [3, 1, 0][i]])
-  .map(([s, n]) => `<div class="${n ? '' : 'lo'}"><i class="ti ti-${n ? 'circle-check' : 'clock'}"></i>${s.name}: ${n ? `còn ${n} chiếc · nhận ngay hôm nay` : 'hết · chuyển kho 1 ngày'}</div>`).join('');
-let n = 1;
-function q(d) { n = Math.max(1, n + d); document.getElementById('qty').value = n; }
-document.getElementById('combo').innerHTML = [21, 17, 61, 6].map(id => cardHTML(byId(id))).join('');
-document.getElementById('rel').innerHTML = [11, 12, 4, 19].map(id => cardHTML(byId(id))).join('');
-</script>
+<body>
+<main id="view"></main>
+<script>webPage('product')</script>
 </body>
 </html>

@@ -3,69 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="../gate.js"></script>
-<title>Thiết bị bếp chính hãng — Techhomes (prototype)</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="assets/techhomes.css">
-<link rel="stylesheet" href="assets/shop.css">
+<title>Danh mục sản phẩm · Techhomes (prototype)</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/web.css">
 <script src="assets/proto.js"></script>
+<script src="assets/web.js"></script>
 </head>
-<body class="shop">
-<div id="chrome-top"></div>
-
-<main id="main">
-  <div class="container">
-    <nav class="crumbs" aria-label="Đường dẫn"><a href="home.html">Trang chủ</a><span>/</span><b>Thiết bị bếp</b></nav>
-    <div class="page-head"><h1>Thiết bị bếp</h1><span>1.284 sản phẩm · Häfele, Bosch, Smeg, Teka, Malloca, Miele</span></div>
-  </div>
-  <div class="tabset" id="types" role="tablist"></div>
-
-  <div class="container">
-    <div class="listing">
-      <aside class="facet" id="facet" aria-label="Bộ lọc">
-        <div class="facet__head"><span class="eyebrow">Bộ lọc</span>
-          <span><a href="#" onclick="event.preventDefault();document.querySelectorAll('#facet input[type=checkbox]').forEach(i=>i.checked=false)">Xoá tất cả</a>
-          <button class="icon-btn facet-mb" onclick="facet.classList.remove('open')" aria-label="Đóng bộ lọc"><i class="ti ti-x"></i></button></span></div>
-        <div id="facets"></div>
-      </aside>
-
-      <div>
-        <div class="toolbar-s">
-          <button class="btn btn--line facet-mb" style="min-height:38px;padding:0 14px" onclick="facet.classList.add('open')"><i class="ti ti-adjustments-horizontal"></i> Lọc (2)</button>
-          <div class="on-f"><button class="pill">Häfele <i class="ti ti-x"></i></button><button class="pill">Còn hàng tại showroom <i class="ti ti-x"></i></button></div>
-          <span class="count">12 / 1.284</span>
-          <select aria-label="Sắp xếp"><option>Bán chạy</option><option>Mới nhất</option><option>Giá thấp → cao</option><option>Giá cao → thấp</option><option>Giảm nhiều nhất</option></select>
-        </div>
-        <div class="grid grid--hair grid--3" id="grid"></div>
-        <nav class="pager" aria-label="Trang"><a href="#">‹</a><a class="on" href="#">1</a><a href="#">2</a><a href="#">3</a><a href="#">…</a><a href="#">107</a><a href="#">›</a></nav>
-      </div>
-    </div>
-
-    <section class="seo">
-      <h2>Thiết bị bếp Häfele chính hãng tại TP.HCM</h2>
-      <p>Đoạn giới thiệu cho từng danh mục, admin tự viết. Mỗi tổ hợp danh mục × thương hiệu là một trang có đường dẫn riêng (ví dụ <code>/thiet-bi-bep/hafele</code>) để lên Google với từ khoá như "bếp từ Hafele chính hãng".</p>
-      <p>Đường dẫn cũ của techhomes.vn (ví dụ <code>techhomes.vn/bep-tu-hafele</code>) chuyển hướng 301 về trang mới để giữ thứ hạng. Trang lọc theo giá, tình trạng chỉ để khách lọc nhanh, gắn canonical về trang chính.</p>
-    </section>
-  </div>
-</main>
-
-<div id="chrome-bottom"></div>
-<script>
-renderChrome('category.html');
-const CAT = CATS[0];
-document.getElementById('types').innerHTML = ['Tất cả', ...CAT.types].map((t, i) => `<button class="${i ? '' : 'on'}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${t}</button>`).join('');
-
-const box = (label, n, on) => `<label><input type="checkbox" ${on ? 'checked' : ''}>${label}<span class="n">${n}</span></label>`;
-const group = (title, body, open = true) => `<details ${open ? 'open' : ''}><summary>${title}</summary><div class="opts">${body}</div></details>`;
-document.getElementById('facets').innerHTML =
-  group('Thương hiệu', CAT.brands.map((b, i) => box(b, [612, 214, 98, 131, 167, 62][i], i === 0)).join('')) +
-  group('Loại', CAT.types.map((t, i) => box(t, [188, 241, 96, 173, 352, 84, 150][i], false)).join('')) +
-  group('Mức giá', PRICES.map((p, i) => box(p, [402, 288, 251, 236, 107][i], false)).join('') + '<div class="range"><input placeholder="Từ" aria-label="Giá từ"><input placeholder="Đến" aria-label="Giá đến"></div>') +
-  group('Tình trạng', box('Còn hàng tại showroom', 846, true) + box('Đặt hàng từ hãng 3–5 ngày', 438, false) + box('Đang giảm giá', 1102, false)) +
-  group('Showroom có sẵn', STORES.map((s, i) => box(s.name, [612, 401, 288][i], false)).join(''), false) +
-  group('Số vùng nấu (bếp từ)', ['2 vùng', '3 vùng', '4 vùng', 'Domino 1 vùng'].map((t, i) => box(t, [96, 41, 33, 18][i], false)).join(''), false) +
-  group('Chiều rộng', ['60 cm', '70 cm', '80 cm', '90 cm'].map((t, i) => box(t, [204, 133, 87, 66][i], false)).join(''), false);
-
-document.getElementById('grid').innerHTML = PRODUCTS.filter(p => p.cat === 'bep').map(cardHTML).join('');
-</script>
+<body>
+<main id="view"></main>
+<script>webPage('cat')</script>
 </body>
 </html>
