@@ -1,19 +1,35 @@
 {
   "extraKnownMarketplaces": {
     "ecc": {
-      "source": { "source": "git", "url": "https://github.com/affaan-m/ECC.git" }
+      "source": {
+        "source": "git",
+        "url": "https://github.com/affaan-m/ECC.git"
+      }
     },
     "thedotmack": {
-      "source": { "source": "github", "repo": "thedotmack/claude-mem" }
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem"
+      }
+    },
+    "nuxt-skills": {
+      "source": {
+        "source": "github",
+        "repo": "onmax/nuxt-skills"
+      }
     }
   },
   "enabledPlugins": {
     "ecc@ecc": true,
-    "claude-mem@thedotmack": true
+    "claude-mem@thedotmack": true,
+    "nuxt-skills@nuxt-skills": true
   },
   "pluginConfigs": {
     "ecc@ecc": {
-      "options": { "hooks_enabled": true, "hook_profile": "standard" }
+      "options": {
+        "hooks_enabled": true,
+        "hook_profile": "standard"
+      }
     }
   }
 }
