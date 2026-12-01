@@ -94,7 +94,7 @@ function chrome(active) {
       <a href="home.html" class="${active === 'home' ? 'on' : ''}">Trang chủ</a>
       ${SPACES.map(s => `<a href="category.html?c=${s.id}" class="${active === s.id ? 'on' : ''}">${s.name}</a>`).join('')}
       <a href="category.html" class="${active === 'tat-ca' ? 'on' : ''}">Tất cả</a>
-      <a href="home.html#du-an">Dự án</a><a href="home.html#showroom">Showroom</a>
+      <a href="trang.html?p=du-an" class="${active === 'du-an' ? 'on' : ''}">Dự án</a><a href="trang.html?p=cua-hang" class="${active === 'cua-hang' ? 'on' : ''}">Showroom</a>
     </nav>
   </div></header>`);
   document.body.insertAdjacentHTML('beforeend', `
@@ -102,9 +102,9 @@ function chrome(active) {
     <div class="frow2">
       <div><img src="${LOGO}" alt="Techhomes" style="width:170px">
         <p class="seller">Công ty TNHH Techhomes Việt Nam · MST 0315289804<br>Giấy CNĐKDN <mark>số, ngày cấp, nơi cấp</mark><br>${SHOWROOMS[0].addr}</p></div>
-      <div><h3>Mua hàng</h3><ul><li><a href="category.html">Tất cả sản phẩm</a></li><li><a href="#">Hướng dẫn mua hàng</a></li><li><a href="#">Trả góp 0% qua Payoo</a></li><li><a href="cart.html?don=all">Đơn hàng của tôi</a></li></ul></div>
-      <div><h3>Chính sách</h3><ul>${['Kiểm hàng', 'Đổi trả', 'Bảo hành', 'Vận chuyển', 'Thanh toán', 'Bảo mật dữ liệu'].map(t => `<li><a href="#">${t}</a></li>`).join('')}</ul></div>
-      <div><h3>Techhomes</h3><ul><li><a href="#">Giới thiệu</a></li><li><a href="home.html#du-an">Dự án</a></li><li><a href="home.html#showroom">Showroom</a></li><li><a href="#">Tuyển dụng</a></li></ul></div>
+      <div><h3>Mua hàng</h3><ul><li><a href="category.html">Tất cả sản phẩm</a></li><li><a href="trang.html?p=huong-dan">Hướng dẫn mua hàng</a></li><li><a href="trang.html?cs=thanh-toan">Trả góp 0% qua Payoo</a></li><li><a href="cart.html?don=all">Đơn hàng của tôi</a></li><li><a href="trang.html?kn=">Gửi khiếu nại</a></li></ul></div>
+      <div><h3>Chính sách</h3><ul>${POL_ORDER.map(k => `<li><a href="trang.html?cs=${k}">${esc(polName(k))}</a></li>`).join('')}</ul></div>
+      <div><h3>Techhomes</h3><ul><li><a href="trang.html?p=gioi-thieu">Giới thiệu</a></li><li><a href="trang.html?p=cam-ket">Cam kết chất lượng</a></li><li><a href="trang.html?p=du-an">Dự án</a></li><li><a href="trang.html?p=cua-hang">Showroom</a></li><li><a href="trang.html?p=tuyen-dung">Tuyển dụng</a></li></ul></div>
     </div>
     <div class="legal"><span class="num">Hotline ${COMPANY.phone} · ${COMPANY.phone2}</span><span>Prototype · giá và phí trả góp là số minh hoạ</span></div>
   </div></footer>
@@ -205,7 +205,7 @@ function viewHome() {
   $('#view').innerHTML = `<div class="wrap">
     <section class="hero"><div><h1>Phụ kiện và thiết bị nội thất chính hãng</h1>
       <p>Nhà phân phối ủy quyền Häfele, Blum, Bosch và các thương hiệu châu Âu. Xem tận tay tại 2 showroom, trả góp 0% qua thẻ tín dụng.</p>
-      <div class="ctas"><a class="btn" href="category.html">Xem sản phẩm</a><a class="btn ghost" href="#showroom">Ghé showroom</a></div></div>
+      <div class="ctas"><a class="btn" href="category.html">Xem sản phẩm</a><a class="btn ghost" href="trang.html?p=cua-hang">Ghé showroom</a></div></div>
       <figure><img src="${IMGW('hero')}" alt="Bếp và đảo bếp tông trắng do Techhomes thi công"><figcaption>Bếp căn hộ Đảo Kim Cương · Techhomes thiết kế, thi công</figcaption></figure></section>
     <div class="auth"><span>Ủy quyền phân phối</span>${['Häfele', 'Blum', 'Bosch', 'Malloca', 'Cleansui', 'Duravit', 'Smeg', 'Thermomix'].map(b => `<b>${b}</b>`).join('')}</div>
     <section class="blk"><div class="leadblk"><div><h2>Đang làm bếp? Gửi mặt bằng, nhận bố trí và báo giá trọn bộ</h2>
@@ -219,12 +219,13 @@ function viewHome() {
       <div class="grid" id="hgrid"></div></section>
     <section class="blk" style="padding-top:8px" id="du-an"><div class="story"><img src="${IMGW('ringer')}" alt="Thi công nhà hàng Ringer Hut 3" loading="lazy"><div>
       <h3>Ringer Hut 3, AEON Mall Tân Phú</h3><p>Thiết kế và thi công trọn gói nhà hàng Nhật Bản cho Acecook Việt Nam: từ bản vẽ 3D, hệ thống MEP, gas, PCCC đến nội thất.</p>
-      <div class="facts"><div><b class="num">162,7 m²</b><span>diện tích</span></div><div><b class="num">86</b><span>chỗ ngồi</span></div><div><b class="num">2020</b><span>khai trương</span></div></div></div></div>
-      <div class="projects" style="margin-top:28px">${[['go', 'Bếp căn hộ Orchard Parkview', 'Novaland · tông nâu, điểm đồng'], ['phongan', 'Bếp căn hộ Đảo Kim Cương', 'Tủ mở âm tường, gỗ và kính'], ['bep', 'Thiết bị bếp nhập khẩu', 'Lò, bếp, hút mùi lắp âm tủ']]
-        .map(([i, n, s]) => `<div class="proj"><img src="${IMGW(i)}" alt="" loading="lazy"><b>${n}</b><span>${s}</span></div>`).join('')}</div></section>
-    <section class="blk" style="padding-top:8px" id="showroom"><div class="blk-h"><div><h2>Xem tận tay trước khi mua</h2><p>Gọi trước để được tư vấn viên đúng nhóm sản phẩm.</p></div></div>
+      <div class="facts"><div><b class="num">162,7 m²</b><span>diện tích</span></div><div><b class="num">86</b><span>chỗ ngồi</span></div><div><b class="num">2020</b><span>khai trương</span></div></div><a class="link" href="trang.html?p=du-an-1">Đọc dự án</a> &nbsp; <a class="link" href="trang.html?p=du-an">Tất cả dự án</a></div></div>
+      <div class="projects" style="margin-top:28px">${PROJECTS.slice(1).concat([['du-an', 'bep', 'Xem tất cả dự án', 'Nhà hàng, căn hộ, bếp gia đình']])
+        .map(([id, i, n, s]) => `<a class="proj" href="trang.html?p=${id}"><img src="${IMGW(i)}" alt="" loading="lazy"><b>${n}</b><span>${s}</span></a>`).join('')}</div></section>
+    <section class="blk" style="padding-top:8px" id="showroom"><div class="blk-h"><div><h2>Xem tận tay trước khi mua</h2><p>Gọi trước để được tư vấn viên đúng nhóm sản phẩm.</p></div><a class="link" href="trang.html?p=cua-hang">Giờ mở cửa, chỉ đường</a></div>
       <div class="shops">${SHOWROOMS.map(s => `<div class="shop"><h3>${s.name}</h3><p>${s.addr}</p><p><a class="link" target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(s.addr)}">Chỉ đường ↗</a></p><p>${s.open}</p></div>`).join('')}</div>
-      <div class="promise"><div><b>Kiểm hàng rồi mới trả</b><span>Mở hộp, đối chiếu đơn khi nhận trong TP.HCM.</span></div><div><b>Đổi mới trong 72 giờ</b><span>Khi lỗi kỹ thuật được hãng xác nhận.</span></div><div><b>Bảo hành theo hãng</b><span>Sửa từ 3 lần chưa xong thì đổi mới.</span></div><div><b>Trả góp 0%</b><span>Qua thẻ tín dụng, cổng Payoo.</span></div></div></section>
+      <div class="promise">${[['kiem-hang', 'Kiểm hàng rồi mới trả', 'Mở hộp, đối chiếu đơn khi nhận trong TP.HCM.'], ['doi-tra', 'Đổi mới trong 72 giờ', 'Khi lỗi kỹ thuật được hãng xác nhận.'], ['bao-hanh', 'Bảo hành theo hãng', 'Sửa từ 3 lần chưa xong thì đổi mới.'], ['thanh-toan', 'Trả góp 0%', 'Qua thẻ tín dụng, cổng Payoo.']]
+        .map(([k, b, t]) => `<div><b><a href="trang.html?cs=${k}" style="text-decoration:none">${b}</a></b><span>${t}</span></div>`).join('')}</div></section>
   </div>`;
   const draw = f => { $('#hgrid').innerHTML = SHOP.filter(p => f === 'all' || p.brand === f || (f === 'ins' && p.price >= INS_MIN)).slice(0, 8).map(card).join(''); };
   draw('all');
@@ -285,7 +286,7 @@ function viewProduct() {
         <div class="acts"><div class="qty"><button id="qm" aria-label="Bớt">−</button><input id="qv" value="1" inputmode="numeric" aria-label="Số lượng"><button id="qp" aria-label="Thêm">+</button></div>
           <button class="btn ghost" id="addBtn">Thêm vào giỏ</button><button class="btn red" id="buyBtn">Mua ngay</button></div>
         <div class="pd-lead">Mua số lượng, nhà thầu? <button class="link" id="leadP">Nhận báo giá riêng</button></div>
-        <div class="assure"><div>${svg(ICO.shield)}<span>Hàng chính hãng ${p.brand} · bảo hành theo hãng</span></div><div>${svg(ICO.truck)}<span>Giao TP.HCM 1–2 ngày · kiểm hàng rồi mới trả</span></div><div>${svg(ICO.back)}<span>Đổi mới trong 72 giờ khi lỗi kỹ thuật</span></div></div>
+        <div class="assure"><div>${svg(ICO.shield)}<span>Hàng chính hãng ${p.brand} · <a href="trang.html?cs=bao-hanh">bảo hành theo hãng</a></span></div><div>${svg(ICO.truck)}<span>Giao TP.HCM 1–2 ngày · <a href="trang.html?cs=kiem-hang">kiểm hàng rồi mới trả</a></span></div><div>${svg(ICO.back)}<span><a href="trang.html?cs=doi-tra">Đổi mới trong 72 giờ</a> khi lỗi kỹ thuật</span></div></div>
       </div></section>
     <section class="specs"><h2>Thông số</h2><table>${[['Thương hiệu', p.brand], ['Mã hàng', p.code], ...p.specs].map(s => `<tr><td>${s[0]}</td><td>${esc(s[1])}</td></tr>`).join('')}<tr><td>Bảo hành</td><td><mark>thời hạn theo hãng</mark></td></tr></table></section>
     <section class="blk"><div class="blk-h"><h2>Xem thêm</h2><a class="link" href="category.html?c=${p.cat}">Xem ${sp.name.toLowerCase()}</a></div>
@@ -327,7 +328,7 @@ function viewCheckout() {
     <fieldset class="fs"><legend>Hóa đơn và đồng ý</legend>
       <label class="chk"><input type="checkbox" id="fInv"> Xuất hóa đơn công ty</label>
       <div id="invBox" hidden class="f2">${fld('fCo', 'Tên công ty', '', 'Nhập tên công ty.')}${fld('fTax', 'Mã số thuế', 'inputmode="numeric"', 'Mã số thuế gồm 10 hoặc 13 chữ số.')}</div>
-      <label class="chk"><input type="checkbox" id="fConsent"> <span>Tôi đồng ý cho Techhomes xử lý dữ liệu cá nhân để giao hàng, xuất hóa đơn, bảo hành theo Chính sách bảo vệ dữ liệu cá nhân.</span></label>
+      <label class="chk"><input type="checkbox" id="fConsent"> <span>Tôi đồng ý cho Techhomes xử lý dữ liệu cá nhân để giao hàng, xuất hóa đơn, bảo hành theo <a href="trang.html?cs=bao-mat" target="_blank">Chính sách bảo vệ dữ liệu cá nhân</a>.</span></label>
       <span class="err" id="eConsent" hidden style="color:var(--red);font-size:14px">Cần đồng ý để Techhomes giao được hàng.</span></fieldset>
   </form><aside class="osum" id="osum"></aside></section></div>`;
   const pmDraw = () => {
@@ -352,7 +353,7 @@ function viewCheckout() {
         <div class="qty" style="margin-top:4px"><button type="button" data-d="-1" data-id="${p.id}" aria-label="Bớt" style="height:30px;width:30px">−</button><input value="${c.q}" readonly aria-label="Số lượng" style="width:28px"><button type="button" data-d="1" data-id="${p.id}" aria-label="Thêm" style="height:30px;width:30px">+</button></div></div><b class="num">${money(p.price * c.q)}</b></div>`; }).join('')}
       <div class="sum"><div><span>Tạm tính</span><span class="num">${money(t)}</span></div><div><span>Phí giao (${area.days})</span><span>${area.hcm ? '<mark>theo chính sách</mark>' : 'Báo khi xác nhận'}</span></div><div class="big"><span>Tổng</span><span class="num">${money(t)}</span></div><small>Giá đã gồm VAT · giá minh hoạ</small></div>
       <button class="btn red" id="placeBtn">${S.pay === 'ins' ? 'Đặt hàng và sang cổng Payoo' : 'Đặt hàng'}</button>
-      <p class="hint">Techhomes gọi xác nhận trước khi giao.</p>`;
+      <p class="hint">Techhomes gọi xác nhận trước khi giao. <a href="trang.html?cs=doi-tra" target="_blank">Đổi trả</a> · <a href="trang.html?cs=van-chuyen" target="_blank">Vận chuyển</a></p>`;
     $('#placeBtn').onclick = place;
   };
   $('#coForm').addEventListener('click', e => {
@@ -401,7 +402,7 @@ function viewOrder(id) {
     <div class="kv"><span>Mã đơn</span><b class="num">${o.id}</b><span>Ngày đặt</span><span style="color:var(--ink)">${dmy(o.at)}</span><span>Người nhận</span><span style="color:var(--ink)">${esc(o.name)} · ${esc(o.phone)}</span><span>Địa chỉ</span><span style="color:var(--ink)">${esc(o.addr)}</span><span>Thanh toán</span><span style="color:var(--ink)">${PAYNAME[o.pay]}${o.pay === 'ins' ? ` · ${o.bank} · ${o.term} tháng` : ''}</span><span>Tổng</span><b class="num">${money(o.total)}</b></div>
     ${o.status === 'bank-wait' ? `<div class="sum"><div><span>Mã VietQR</span><mark>tạo khi có tài khoản công ty</mark></div><div><span>Nội dung chuyển khoản</span><b class="num">${o.id.replace(/[^A-Za-z0-9]/g, '')}</b></div><div><span>Số tiền</span><b class="num">${money(o.total)}</b></div><small>Giữ nguyên nội dung để đơn tự xác nhận khi tiền về.</small></div><button class="btn ghost" id="markPaid">Mô phỏng: tiền về khớp nội dung</button>` : ''}
     ${ok ? `<div class="track"><div class="on">Đã đặt</div><div class="${o.status === 'paid' ? 'on' : ''}">Gọi xác nhận</div><div>Đang giao</div><div>Đã nhận</div></div>` : ''}
-    <div class="ctas"><a class="btn ghost" href="cart.html?don=all">Tất cả đơn hàng</a><a class="btn ghost" href="category.html">Mua tiếp</a></div></div></div>`;
+    <div class="ctas"><a class="btn ghost" href="cart.html?don=all">Tất cả đơn hàng</a><a class="btn ghost" href="trang.html?kn=${o.id}">Gửi khiếu nại về đơn này</a></div></div></div>`;
   const set = (st, pay) => { o.status = st; if (pay) o.pay = pay; store.set('th_orders', orders); viewOrder(id); };
   $('#toBank')?.addEventListener('click', () => set('bank-wait', 'bank'));
   $('#markPaid')?.addEventListener('click', () => { set('paid'); toast('Đơn đã chuyển "Đã thanh toán"'); });
@@ -410,7 +411,93 @@ function viewOrders() {
   $('#view').innerHTML = `<div class="wrap"><div class="crumb"><a href="home.html">Trang chủ</a><span>/</span><span>Đơn hàng</span></div>
     <div class="chead"><div><h1>Đơn hàng của tôi</h1><p>Lưu trên trình duyệt này. Bản thật tra bằng số điện thoại + mã đơn, không cần tạo tài khoản.</p></div></div>
     <div style="display:grid;gap:12px;padding-bottom:56px">${orders.length ? orders.map(o => { const [c, l] = ST[o.status]; return `<a class="shop" href="cart.html?don=${o.id}" style="text-decoration:none"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b class="num">${o.id}</b><span class="status ${c}">${l}</span></div><p>${dmy(o.at)} · ${o.items.reduce((a, i) => a + i.q, 0)} sản phẩm · ${PAYNAME[o.pay]}</p><b class="num">${money(o.total)}</b></a>`; }).join('')
-      : `<div class="empty">Chưa có đơn nào. <a class="link" href="category.html">Xem sản phẩm</a></div>`}</div></div>`;
+      : `<div class="empty">Chưa có đơn nào. <a class="link" href="category.html">Xem sản phẩm</a></div>`}
+      ${tickets.length ? `<h2 style="font-size:22px;margin-top:20px">Khiếu nại</h2>${tickets.map(t => `<div class="shop"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b class="num">${t.id}</b><span class="status new">Đã gửi</span></div><p>${esc(t.type)} · ${t.order ? 'đơn ' + t.order + ' · ' : ''}${dmy(t.at)}</p><div class="kv"><span>Xác nhận tiếp nhận trước</span><b>${dmy(t.ack)}</b><span>Bắt đầu thương lượng trước</span><b>${dmy(t.neg)}</b></div></div>`).join('')}` : ''}</div></div>`;
 }
 
-function webPage(kind) { ({ home: viewHome, cat: viewCat, product: viewProduct, checkout: viewCheckout })[kind](); }
+/* ===== TRANG NỘI DUNG (trang.html) · ?cs=<chính sách> · ?p=<trang thông tin | du-an | du-an-N> · ?kn=<mã đơn> khiếu nại ===== */
+const POL_ORDER = ['kiem-hang', 'doi-tra', 'bao-hanh', 'van-chuyen', 'thanh-toan', 'bao-mat', 'khieu-nai', 'dieu-khoan'];
+const PAGE_ORDER = ['gioi-thieu', 'cam-ket', 'cua-hang', 'huong-dan', 'doi-ngu', 'tuyen-dung'];
+const PROJECTS = [['du-an-1', 'ringer', 'Nhà hàng Ringer Hut 3', 'AEON Mall Tân Phú · 162,7 m² · 86 chỗ'], ['du-an-2', 'go', 'Bếp căn hộ Orchard Parkview', 'Novaland · tông nâu, điểm đồng'], ['du-an-3', 'phongan', 'Bếp căn hộ Đảo Kim Cương', 'Tủ mở âm tường, gỗ và kính']];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const polName = k => cap(CONTENT.pols[k].title.replace('Chính sách ', ''));
+/* ⟦…⟧ = chỗ Techhomes cần điền (vàng) · ⟦Đề xuất …⟧ = cam kết mới cần duyệt (xanh) */
+const mk = s => esc(s).replace(/⟦((?:Đề xuất|đề xuất)[^⟧]*)⟧/g, '<mark class="prop">$1</mark>').replace(/⟦([^⟧]*)⟧/g, '<mark>$1</mark>');
+function block([t, v]) {
+  const li = a => a.map(x => `<li>${mk(x)}</li>`).join('');
+  switch (t) {
+    case 'lead': case 'note': case 'warn': case 'quote': return `<p class="${t}">${mk(v)}</p>`;
+    case 'h': return `<h3>${mk(v)}</h3>`;
+    case 'p': return `<p>${mk(v)}</p>`;
+    case 'ul': return `<ul>${li(v)}</ul>`;
+    case 'ol': return `<ol>${li(v)}</ol>`;
+    case 'logos': return `<div class="logos">${v.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+    case 'stats': return `<div class="stats">${v.map(([a, c]) => `<div><b class="num">${mk(a)}</b><span>${mk(c)}</span></div>`).join('')}</div>`;
+    case 'cols': return `<div class="cols">${v.map(([h, it]) => `<div><b>${esc(h)}</b><ul>${li(it)}</ul></div>`).join('')}</div>`;
+    case 'cards': return `<div class="cards">${v.map(([h, it, btn]) => `<div><b>${mk(h)}</b>${it.map(x => `<p>${mk(x)}</p>`).join('')}${btn ? `<p><a class="btn ghost sm" target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(it[0])}">${esc(btn)}</a></p>` : ''}</div>`).join('')}</div>`;
+    case 'steps': return `<ol class="steps">${v.map(([h, d]) => `<li><b>${mk(h)}</b><span>${mk(d)}</span></li>`).join('')}</ol>`;
+    case 'timeline': return `<div class="tl">${v.map(([a, c]) => `<div><b>${esc(a)}</b><span>${esc(c)}</span></div>`).join('')}</div>`;
+    case 'table': return `<div class="tw"><table>${v[0].some(x => x) ? `<thead><tr>${v[0].map(x => `<th>${mk(x)}</th>`).join('')}</tr></thead>` : ''}<tbody>${v.slice(1).map(r => `<tr>${r.map(x => `<td>${mk(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  return '';
+}
+const sideNav = active => `<nav class="side" aria-label="Trang thông tin"><b>Chính sách</b>${POL_ORDER.map(k => `<a href="trang.html?cs=${k}" class="${active === k ? 'on' : ''}">${esc(polName(k))}</a>`).join('')}
+  <b>Techhomes</b>${PAGE_ORDER.map(k => `<a href="trang.html?p=${k}" class="${active === k ? 'on' : ''}">${esc(CONTENT.pages[k].title)}</a>`).join('')}<a href="trang.html?kn=" class="${active === 'gui-kn' ? 'on' : ''}">Gửi khiếu nại</a></nav>`;
+const crumb = (...parts) => `<div class="crumb"><a href="home.html">Trang chủ</a>${parts.map(([t, h]) => `<span>/</span>${h ? `<a href="${h}">${t}</a>` : `<span>${t}</span>`}`).join('')}</div>`;
+
+function viewDoc() {
+  const cs = qs('cs'), p = qs('p');
+  if (qs('kn') !== null) return viewComplaint(qs('kn'));
+  if (p === 'du-an') return viewProjects();
+  const d = cs ? CONTENT.pols[cs] : CONTENT.pages[p];
+  const isProj = /^du-an-/.test(p || '');
+  chrome(isProj ? 'du-an' : p === 'cua-hang' ? 'cua-hang' : '');
+  if (!d) { $('#view').innerHTML = `<div class="wrap"><div class="result"><h1>Không tìm thấy trang</h1><p><a class="btn" href="home.html">Về trang chủ</a></p></div></div>`; return; }
+  document.title = d.title + ' · Techhomes';
+  const changed = d.changed ? `<details class="changed"><summary>Thay đổi so với bản cũ</summary><ul>${d.changed.map(x => `<li>${mk(x)}</li>`).join('')}</ul></details>` : '';
+  const extra = cs === 'khieu-nai' ? `<p style="margin-top:18px"><a class="btn" href="trang.html?kn=">Gửi khiếu nại ngay</a></p>` : '';
+  const body = `<article class="doc"><h1>${esc(d.title)}</h1>${d.law ? `<div class="lawline">Căn cứ: ${esc(d.law)} · cập nhật 09/11/2026</div>` : ''}${d.body.map(block).join('')}${extra}${changed}</article>`;
+  $('#view').innerHTML = `<div class="wrap">${crumb(...(isProj ? [['Dự án', 'trang.html?p=du-an']] : []), [esc(d.title)])}
+    ${cs ? `<p class="legend"><mark>Vàng</mark> = Techhomes cần điền · <mark class="prop">Xanh</mark> = cam kết mới cần duyệt · cuối trang có lý do sửa so với bản cũ</p>` : ''}
+    <div class="doclayout${isProj ? ' solo' : ''}">${isProj ? '' : sideNav(cs || p)}${body}</div></div>`;
+}
+
+function viewProjects() {
+  chrome('du-an');
+  $('#view').innerHTML = `<div class="wrap">${crumb(['Dự án'])}<div class="chead"><div><h1>Dự án đã thi công</h1><p>Nhà hàng, căn hộ, bếp gia đình tại TP.HCM.</p></div></div>
+    <div class="projects">${PROJECTS.map(([id, img, n, s]) => `<a class="proj" href="trang.html?p=${id}"><img src="${IMGW(img)}" alt="" loading="lazy"><b>${n}</b><span>${s}</span></a>`).join('')}</div><div style="height:56px"></div></div>`;
+}
+
+/* Khiếu nại: Luật BVQLNTD 2023 — xác nhận tiếp nhận trong 03 ngày làm việc (Đ31), thương lượng trong 07 ngày làm việc (Đ57) */
+let tickets = store.get('th_tickets', []);
+function workdays(from, n) { const d = new Date(from); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k++; } return d; }
+function viewComplaint(orderId) {
+  chrome('');
+  $('#view').innerHTML = `<div class="wrap">${crumb(['Gửi khiếu nại'])}
+  <div class="doclayout">${sideNav('gui-kn')}<div class="doc"><h1>Gửi khiếu nại</h1><div class="lawline">Luật BVQLNTD 2023: xác nhận tiếp nhận trong 03 ngày làm việc (Đ31), thương lượng trong 07 ngày làm việc (Đ57).</div>
+  <form id="knForm" novalidate class="fs" style="margin-top:12px">
+    <div class="f2"><div class="field"><label for="kOrder">Mã đơn (nếu có)</label><select id="kOrder"><option value="">Không có / mua tại showroom</option>${orders.map(o => `<option ${o.id === orderId ? 'selected' : ''}>${o.id}</option>`).join('')}</select></div>
+      <div class="field"><label for="kType">Vấn đề</label><select id="kType"><option>Đổi trả, hoàn tiền</option><option>Bảo hành</option><option>Giao hàng</option><option>Thanh toán, trả góp</option><option>Dữ liệu cá nhân</option><option>Khác</option></select></div></div>
+    <div class="f2"><div class="field"><label for="kName">Họ tên</label><input id="kName" autocomplete="name"><span class="err" hidden>Nhập họ tên.</span></div>
+      <div class="field"><label for="kPhone">Số điện thoại</label><input id="kPhone" inputmode="tel" autocomplete="tel"><span class="err" hidden>Cần 10 chữ số, bắt đầu bằng 0.</span></div></div>
+    <div class="field"><label for="kText">Nội dung</label><textarea id="kText" placeholder="Sản phẩm gì, lỗi thế nào, Quý khách muốn Techhomes làm gì"></textarea><span class="err" hidden>Mô tả ít nhất 20 ký tự để Techhomes xử lý được ngay.</span></div>
+    <label class="chk"><input type="checkbox" id="kConsent"> <span>Tôi đồng ý cho Techhomes dùng thông tin này để giải quyết khiếu nại, theo <a href="trang.html?cs=bao-mat" target="_blank">Chính sách bảo vệ dữ liệu cá nhân</a>.</span></label>
+    <span class="err" id="kCe" hidden style="color:var(--red);font-size:14px">Cần đồng ý để Techhomes liên hệ lại.</span>
+    <div><button class="btn red" type="submit">Gửi khiếu nại</button></div>
+  </form></div></div></div>`;
+  $('#knForm').onsubmit = e => {
+    e.preventDefault();
+    const errs = [], chk = (id, ok) => { const el = $('#' + id); el.setAttribute('aria-invalid', !ok); el.parentElement.querySelector('.err').hidden = ok; if (!ok) errs.push(el); };
+    chk('kName', $('#kName').value.trim().length >= 2); chk('kPhone', /^0\d{9}$/.test($('#kPhone').value.replace(/\s/g, ''))); chk('kText', $('#kText').value.trim().length >= 20);
+    const c = $('#kConsent').checked; $('#kCe').hidden = c; if (!c) errs.push($('#kConsent'));
+    if (errs.length) return errs[0].focus();
+    const now = Date.now(), t = { id: 'KN' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000), at: now, order: $('#kOrder').value, type: $('#kType').value, ack: workdays(now, 3).getTime(), neg: workdays(now, 7).getTime() };
+    tickets.unshift(t); store.set('th_tickets', tickets);
+    openSheet('Đã gửi khiếu nại', `<div class="done"><div class="okc">${svg(ICO.ok)}</div><b style="font-size:18px">Mã khiếu nại ${t.id}</b></div>
+      <div class="kv"><span>Xác nhận tiếp nhận trước</span><b>${dmy(t.ack)}</b><span>Bắt đầu thương lượng trước</span><b>${dmy(t.neg)}</b></div>
+      <p class="hint">Tính theo ngày làm việc (Thứ 2 – Thứ 6). Bản thật gửi mã này qua SMS / Zalo.</p>`, `<a class="btn" href="cart.html?don=all">Xem trong Đơn hàng</a>`);
+    $('#knForm').reset();
+  };
+}
+
+function webPage(kind) { ({ home: viewHome, cat: viewCat, product: viewProduct, checkout: viewCheckout, doc: viewDoc })[kind](); }
