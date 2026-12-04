@@ -18,7 +18,7 @@
       <div class="row-flex"><button class="menu-btn" aria-label="Mở menu" onclick="toggleSide()"><i class="ti ti-menu-2"></i></button><h1>Báo giá</h1></div>
       <div class="row-flex">
         <button class="btn btn-outline btn-sm" onclick="toast('Xuất Excel danh sách báo giá theo bộ lọc')"><i class="ti ti-file-spreadsheet"></i> Xuất Excel</button>
-        <button class="btn btn-primary btn-sm" onclick="toast('Mở form lập báo giá: chọn khách, dán danh sách mã hàng')"><i class="ti ti-plus"></i> Lập báo giá</button>
+        <button class="btn btn-primary btn-sm" onclick="openNew()"><i class="ti ti-plus"></i> Lập báo giá</button>
       </div>
     </header>
     <main class="app-content">
@@ -134,6 +134,74 @@ function openQuote(i, o = 0) {
       ${x.st !== 'Đã thành đơn' ? `<button class="btn btn-outline" onclick="toast('Xem trước PDF báo giá ${x.code}')"><i class="ti ti-file-type-pdf"></i> Xem PDF</button>` : `<a class="btn btn-primary" href="admin-orders.html">Mở đơn ${x.order}</a>`}
       ${act ? `<button class="btn btn-primary" onclick="${act[1]};closeModal('dlg')">${act[0]}</button>` : ''}
     </div>`);
+}
+/* Lập báo giá: chọn khách (giá nhóm tự áp), dán danh sách mã, thêm lắp đặt theo biểu phí, chiết khấu thêm. */
+const normCode = c => String(c).toUpperCase().replace(/[^0-9A-Z]/g, '');
+const INS_FEE = p => /Bếp từ/.test(p.type) ? 300000 : /hút mùi/.test(p.type) ? 400000 : /rửa chén|Lò/.test(p.type) ? 350000 : p.cat === 'khoa' ? 300000 : p.brand === 'Blum' ? 150000 : 0;   // khớp biểu phí lắp đặt (số minh hoạ)
+const CUS = [...new Map(QUOTES.map(q => [q.cus, q])).values()];
+let NQ = { lines: [], bad: [] };
+const ddmm = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+function openNew() {
+  NQ = { lines: [], bad: [] };
+  const until = new Date(); until.setDate(until.getDate() + 7);
+  openModal('dlg', `<h3>Lập báo giá</h3><p class="sub">Báo giá chưa giữ hàng. Khách đồng ý thì chuyển thành đơn, đơn giữ đúng giá đã báo.</p>
+    <div class="grid-2" style="gap:0 12px">
+      <div class="field"><label for="nCus">Khách</label><input id="nCus" list="cusList" placeholder="Gõ tên khách cũ hoặc khách mới" oninput="pickCus()"><datalist id="cusList">${CUS.map(c => `<option value="${c.cus}">`).join('')}</datalist><span class="sub-err" hidden>Nhập tên khách.</span></div>
+      <div class="field"><label for="nPhone">Số điện thoại / MST</label><input id="nPhone"></div>
+      <div class="field"><label for="nGroup">Nhóm giá</label><select id="nGroup" onchange="drawLines()">${Object.keys(DISC).map(g => `<option>${g}</option>`).join('')}</select></div>
+      <div class="field"><label for="nSrc">Nguồn</label><select id="nSrc"><option>Điện thoại</option><option>Zalo</option><option>Web</option><option>Form tủ bếp</option><option>Tại showroom</option></select></div>
+    </div>
+    <div class="field"><label for="nPaste">Dán danh sách mã hàng · mỗi dòng: mã [số lượng]</label><textarea id="nPaste" rows="4" placeholder="533.09.989 2&#10;22F1809 10&#10;912.20.697"></textarea></div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="readPaste()"><i class="ti ti-list-check"></i> Đọc danh sách</button>
+    <div id="nLines" style="margin-top:12px"></div>
+    <div class="grid-2" style="gap:0 12px;margin-top:10px">
+      <div><label class="row-flex" style="font-size:13.3px;font-weight:600;margin-bottom:12px"><input type="checkbox" id="nIns" onchange="drawLines()"> Thêm dòng lắp đặt theo biểu phí</label>
+        <div class="field"><label for="nExtra">Chiết khấu thêm (%)</label><input id="nExtra" type="number" min="0" max="30" value="0" oninput="drawLines()"></div></div>
+      <div class="field"><label for="nUntil">Hiệu lực đến</label><input id="nUntil" type="date" value="${until.toISOString().slice(0, 10)}"><span class="sub-muted">Mặc định 7 ngày (đề xuất)</span></div>
+    </div>
+    <div class="field"><label for="nNote">Ghi chú</label><input id="nNote" placeholder="Công trình, phương án…"></div>
+    <div class="actions"><button class="btn btn-outline" onclick="closeModal('dlg')">Huỷ</button><button class="btn btn-outline" onclick="saveNew(false)">Lưu nháp</button><button class="btn btn-primary" id="nSend" onclick="saveNew(true)">Gửi báo giá (PDF + link)</button></div>`);
+}
+function pickCus() { const c = CUS.find(x => x.cus === document.getElementById('nCus').value); if (c) { document.getElementById('nPhone').value = c.phone; document.getElementById('nGroup').value = c.group; drawLines(); } }
+function readPaste() {
+  NQ = { lines: [], bad: [] };
+  document.getElementById('nPaste').value.split(/\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    const [code, q] = l.split(/[\s,;\t]+/), i = PRODUCTS.findIndex(p => normCode(p.code) === normCode(code)), n = Math.max(1, parseInt(q) || 1);
+    if (i < 0) return NQ.bad.push(code);
+    const ex = NQ.lines.find(x => x[0] === i); ex ? ex[1] += n : NQ.lines.push([i, n]);
+  });
+  drawLines();
+}
+function nTotals() {
+  const g = document.getElementById('nGroup').value, sub = NQ.lines.reduce((a, [i, n]) => a + groupPrice(PRODUCTS[i], g) * n, 0);
+  const ins = document.getElementById('nIns').checked ? NQ.lines.reduce((a, [i, n]) => a + INS_FEE(PRODUCTS[i]) * n, 0) : 0;
+  const ex = Math.round(sub * (+document.getElementById('nExtra').value || 0) / 100);
+  return { g, sub, ins, ex, pay: sub - ex + ins };
+}
+function drawLines() {
+  const el = document.getElementById('nLines'); if (!el) return;
+  const t = nTotals(), over = +document.getElementById('nExtra').value > EXTRA_LIMIT;
+  el.innerHTML = (NQ.bad.length ? `<div class="sub-err" style="margin-bottom:8px">Không tìm thấy mã: ${NQ.bad.join(', ')} · kiểm tra lại hoặc thêm sản phẩm trước</div>` : '') + (NQ.lines.length ? `<div class="table-scroll"><table class="data">
+    <thead><tr><th>Mã hàng</th><th class="right">SL</th><th class="right">Giá bán</th><th class="right">Giá nhóm</th><th class="right">Thành tiền</th><th></th></tr></thead>
+    <tbody>${NQ.lines.map(([i, n], k) => { const p = PRODUCTS[i], d = disc(p, t.g);
+      return `<tr><td>${p.name}<span class="sub-muted mono">${sku(p)}</span></td><td class="right"><input type="number" min="1" value="${n}" style="width:64px" onchange="NQ.lines[${k}][1]=Math.max(1,+this.value||1);drawLines()" aria-label="Số lượng"></td>
+        <td class="right">${fmt(p.price)}</td><td class="right">${fmt(groupPrice(p, t.g))}<span class="sub-muted">${d ? `−${d}% ${p.brand}` : 'không giảm'}</span></td><td class="right"><b>${fmt(groupPrice(p, t.g) * n)}</b></td>
+        <td><button class="btn btn-outline btn-sm" onclick="NQ.lines.splice(${k},1);drawLines()" aria-label="Bỏ dòng"><i class="ti ti-x"></i></button></td></tr>`; }).join('')}
+    ${t.ins ? `<tr><td colspan="4"><i class="ti ti-tool"></i> Lắp đặt theo biểu phí</td><td class="right"><b>${fmt(t.ins)}</b></td><td></td></tr>` : ''}</tbody></table></div>
+    <div class="kv" style="margin-top:10px"><span class="muted">Tiền hàng theo giá nhóm</span><span>${fmt(t.sub)}</span><span class="muted">Giảm thêm</span><span>−${fmt(t.ex)}</span><span class="muted">Lắp đặt</span><span>${fmt(t.ins)}</span><span class="muted">Khách trả</span><b>${fmt(t.pay)}</b></div>
+    ${over ? `<div class="sub-err">Giảm thêm quá ${EXTRA_LIMIT}%: gửi quản lý duyệt trước khi gửi khách</div>` : ''}` : '<p class="muted" style="font-size:12.5px">Chưa có dòng hàng. Dán mã rồi bấm Đọc danh sách.</p>');
+  document.getElementById('nSend').innerHTML = over ? 'Gửi quản lý duyệt' : 'Gửi báo giá (PDF + link)';
+}
+function saveNew(send) {
+  const c = document.getElementById('nCus'), ok = c.value.trim().length >= 2; c.nextElementSibling.nextElementSibling.hidden = ok;
+  if (!ok) return c.focus();
+  if (!NQ.lines.length) return toast('Chưa có dòng hàng nào');
+  const t = nTotals(), over = +document.getElementById('nExtra').value > EXTRA_LIMIT, code = 'BG-' + String(316 + QUOTES.length - 10).padStart(4, '0');
+  QUOTES.unshift({ code, cus: c.value.trim(), phone: document.getElementById('nPhone').value || '—', group: t.g, src: document.getElementById('nSrc').value, by: 'NV02', created: ddmm(new Date()),
+    until: ddmm(new Date(document.getElementById('nUntil').value)), st: send && !over ? 'Đã gửi' : 'Chờ báo giá', note: document.getElementById('nNote').value + (over ? ' · chờ quản lý duyệt giảm thêm' : ''),
+    opts: [{ lines: NQ.lines.map(l => [...l]) }], install: t.ins ? `Lắp đặt theo biểu phí · ${fmt(t.ins)}` : '' });
+  closeModal('dlg'); filter = 'Tất cả'; draw();
+  toast(!send ? `Đã lưu nháp ${code}` : over ? `${code}: đã gửi quản lý duyệt mức giảm thêm` : `${code}: đã tạo PDF + link, gửi ${QUOTES[0].cus} qua Zalo`);
 }
 function extra(v) {
   const x = QUOTES[cur], sub = optTotal(x.opts[opt], x.group), e = Math.round(sub * (+v || 0) / 100), pay = sub - e;

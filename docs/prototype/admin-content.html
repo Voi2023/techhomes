@@ -27,7 +27,7 @@
     <header class="app-topbar">
       <div class="row-flex"><button class="menu-btn" onclick="toggleSide()" aria-label="Mở menu"><i class="ti ti-menu-2"></i></button><h1>Banner, bài viết, dự án</h1></div>
       <div class="row-flex">
-        <button class="btn btn-outline btn-sm" onclick="toast('Mở bảng chuyển hướng 301 từ link techhomes.vn cũ (mục Giữ link cũ & SEO)')"><i class="ti ti-arrow-forward-up"></i> Chuyển hướng 301</button>
+        <button class="btn btn-outline btn-sm" onclick="open301()"><i class="ti ti-arrow-forward-up"></i> Chuyển hướng 301</button>
         <button class="btn btn-primary btn-sm" onclick="openEd(-1)"><i class="ti ti-plus"></i> <span id="addLbl">Thêm</span></button>
       </div>
     </header>
@@ -107,6 +107,43 @@ function draw() {
 const counter = (el, max) => { const c = el.parentNode.querySelector('.cnt'); c.textContent = `${el.value.length}/${max}`; c.classList.toggle('over', el.value.length > max); serp(); };
 function serp() { const s = document.getElementById('serp'); if (s) s.innerHTML = `<div class="u">techhomes.vn › ${sSlug.value.replace(/\//g, ' › ')}</div><div class="t">${sT.value || 'Tiêu đề SEO'}</div><div class="d">${sD.value || 'Mô tả SEO'}</div>`; }
 
+/* Giữ link cũ & SEO: bảng chuyển hướng 301 từ techhomes.vn cũ + link 404 để bổ sung. Số liệu mẫu. */
+const REDIR = [
+  ['/tay-nang-blum', '/category.html?c=phu-kien-tu-bep&t=Tay nâng AVENTOS', 'Nhập Excel', 412],
+  ['/bep-tu-hafele', '/category.html?c=thiet-bi-bep&t=Bếp từ', 'Nhập Excel', 388],
+  ['/khoa-dien-tu-hafele-pp9100', '/product.html?id=hafele-912-20-697', 'Nhập Excel', 140],
+  ['/may-rua-chen', '/category.html?c=thiet-bi-bep&t=Máy rửa chén', 'Nhập Excel', 97],
+  ['/tin-tuc/cach-chon-bep-tu', '/trang.html?p=huong-dan', 'Tự tạo khi đổi đường dẫn bài', 31],
+  ['/lien-he', '/trang.html?p=cua-hang', 'Thêm tay', 12],
+];
+const NOTFOUND = [['/phu-kien-bep-blum-chinh-hang', 23, '28/11'], ['/bep-tu-bosch-pid775dc1e', 9, '27/11'], ['/khuyen-mai-thang-10', 6, '26/11']];
+function open301(pre = '') {
+  openModal('dlg', `<h3>Chuyển hướng 301 · giữ link cũ techhomes.vn</h3>
+    <p class="sub">Mỗi link cũ chuyển sang trang mới tương ứng để giữ thứ hạng Google. Danh sách link cũ lấy từ web cũ: <span class="badge amber">chờ Techhomes xác nhận cách lấy</span></p>
+    <div class="row-flex" style="margin-bottom:12px"><span class="badge green">1.236 link đã chuyển</span><span class="badge red">${NOTFOUND.length} link 404 tuần này</span><span class="badge gray">Sitemap tự sinh · schema Product</span>
+      <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="toast('Chọn file Excel 2 cột: link cũ, link mới · dòng lỗi không chặn dòng đúng')"><i class="ti ti-file-spreadsheet"></i> Nhập Excel</button></div>
+    <div class="grid-2" style="gap:0 12px;align-items:end">
+      <div class="field"><label for="rOld">Link cũ</label><input id="rOld" class="mono" placeholder="/ten-trang-cu" value="${pre}"></div>
+      <div class="field"><label for="rNew">Chuyển tới</label><input id="rNew" class="mono" placeholder="/product.html?id=…"></div>
+    </div>
+    <div class="row-flex" style="margin:-6px 0 12px"><button class="btn btn-primary btn-sm" onclick="add301()"><i class="ti ti-plus"></i> Thêm chuyển hướng</button><span class="sub-err" id="rErr" hidden style="margin:0"></span></div>
+    <h3 style="font-size:14px">Link 404 gần đây <span class="sub-muted" style="display:inline">· khách hoặc Google vào link không còn</span></h3>
+    <div class="table-scroll"><table class="data"><thead><tr><th>Link</th><th class="right">Lượt</th><th>Lần cuối</th><th></th></tr></thead>
+      <tbody>${NOTFOUND.map(([u, n, d]) => `<tr><td class="mono">${u}</td><td class="right">${n}</td><td>${d}</td><td class="right"><button class="btn btn-outline btn-sm" onclick="open301('${u}')">Tạo chuyển hướng</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty-state">Không có link 404</td></tr>'}</tbody></table></div>
+    <h3 style="font-size:14px;margin-top:14px">Bảng chuyển hướng <span class="sub-muted" style="display:inline">· ${REDIR.length} dòng mẫu</span></h3>
+    <div class="table-scroll"><table class="data"><thead><tr><th>Link cũ</th><th>Chuyển tới</th><th>Nguồn</th><th class="right">Lượt 30 ngày</th></tr></thead>
+      <tbody>${REDIR.map(([o, n, src, h]) => `<tr><td class="mono">${o}</td><td class="mono" style="word-break:break-all">${n}</td><td>${src}</td><td class="right">${h}</td></tr>`).join('')}</tbody></table></div>
+    <div class="actions"><button class="btn btn-outline" onclick="closeModal('dlg')">Đóng</button></div>`);
+  if (pre) document.getElementById('rNew').focus();
+}
+function add301() {
+  const o = document.getElementById('rOld').value.trim(), n = document.getElementById('rNew').value.trim(), e = document.getElementById('rErr');
+  const msg = !/^\/[^\s]+$/.test(o) ? 'Link cũ bắt đầu bằng / và không có khoảng trắng.' : !/^\/[^\s]+$/.test(n) ? 'Link mới bắt đầu bằng /.' : o === n ? 'Link cũ và link mới trùng nhau.' : REDIR.some(r => r[0] === o) ? 'Link cũ này đã có chuyển hướng.' : REDIR.some(r => r[0] === n) ? 'Link mới đang là link cũ của dòng khác: sẽ thành chuỗi chuyển hướng.' : '';
+  e.textContent = msg; e.hidden = !msg; if (msg) return;
+  REDIR.unshift([o, n, 'Thêm tay', 0]);
+  const k = NOTFOUND.findIndex(x => x[0] === o); if (k >= 0) NOTFOUND.splice(k, 1);
+  open301(); toast(`Đã thêm 301: ${o} → ${n} · ghi nhật ký`);
+}
 function openEd(i) {
   const T = TABS[tab], x = T.items[i] || { title: '', slug: '', st: 'Nháp', a: '', b: '' }, isNew = i < 0;
   const seoT = x.title ? `${x.title} | Techhomes` : '', seoD = x.title ? `${x.title}. Hàng chính hãng Häfele, Blum, giá rõ trên web, lắp đặt tận nơi tại TP.HCM. 3 showroom Phú Nhuận, Q.10, Thủ Đức.` : '';

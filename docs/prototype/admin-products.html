@@ -19,7 +19,7 @@
       <div class="row-flex">
         <button class="btn btn-outline btn-sm" onclick="toast('Xuất Excel theo mẫu nhập')"><i class="ti ti-download"></i> Xuất Excel</button>
         <button class="btn btn-outline btn-sm" onclick="openImport()"><i class="ti ti-file-spreadsheet"></i> Nhập Excel</button>
-        <button class="btn btn-primary btn-sm" onclick="toast('Mở form thêm sản phẩm')"><i class="ti ti-plus"></i> Thêm sản phẩm</button>
+        <button class="btn btn-primary btn-sm" onclick="openProd()"><i class="ti ti-plus"></i> Thêm sản phẩm</button>
       </div>
     </header>
     <main class="app-content">
@@ -46,6 +46,10 @@
       <div class="box-note">Tồn không nhập tay ở đây: con số lấy từ sổ kho (nhập, xuất, chuyển, kiểm kê). Mã hàng MISA = mã hãng (Häfele 533.09.989, Blum 22F1809); mã mới tự gửi sang MISA khi tạo. Mã nào chưa khớp sẽ chặn đơn sang MISA và hiện đỏ ở cột này.</div>
     </main>
   </div>
+</div>
+
+<div class="modal-overlay" id="dlg" style="display:none" onclick="if(event.target===this)closeModal('dlg')">
+  <div class="modal modal-lg"></div>
 </div>
 
 <div class="modal-overlay" id="imp" style="display:none" onclick="if(event.target===this)this.style.display='none'">
@@ -88,7 +92,7 @@ function pick(b) { onlyBad = b; document.getElementById('fMisa').value = b ? '1'
 function draw() {
   document.getElementById('rows').innerHTML = PRODUCTS.filter(p => !onlyBad || UNMATCHED.includes(p.id)).map(p => {
     const st = stock(p), sum = st.reduce((a, [, n]) => a + n, 0), bad = UNMATCHED.includes(p.id);
-    return `<tr class="row-link" onclick="toast('Mở sửa: ${p.name}')">
+    return `<tr class="row-link" onclick="openProd(${p.id})">
       <td><div class="row-flex" style="flex-wrap:nowrap"><img class="th-img" src="${p.img}" alt=""><span><b>${p.name}</b><span class="sub-muted">${p.type} · Mã ${sku(p)}</span></span></div></td>
       <td>${CATS.find(c => c.key === p.cat).name}</td>
       <td>${p.brand}</td>
@@ -98,6 +102,64 @@ function draw() {
       <td>${sum ? '<span class="badge green">Đang bán</span>' : '<span class="badge amber">Đặt từ hãng</span>'}</td>
     </tr>`;
   }).join('');
+}
+/* Form thêm / sửa sản phẩm. Mã hàng đã từng bán không sửa được (khoá khớp MISA); ẩn ≠ xoá. */
+const SPEC_TPL = { 'Bếp từ': ['Số vùng nấu', 'Tổng công suất', 'Kích thước khoét đá'], 'Máy hút mùi': ['Công suất hút', 'Độ ồn', 'Chiều rộng'], 'Máy rửa chén': ['Số bộ chén', 'Chương trình rửa', 'Kích thước'], 'Khóa Face ID': ['Cách mở', 'Pin', 'Cửa phù hợp'], 'Khóa vân tay': ['Cách mở', 'Pin', 'Cửa phù hợp'] };
+const FEE_TYPES = ['Không lắp đặt', 'Lắp bếp từ, bếp gas âm', 'Lắp máy hút mùi', 'Lắp máy rửa chén, lò âm tủ', 'Lắp khóa điện tử (cửa gỗ, cửa kính)', 'Lắp tay nâng, ray hộp, bản lề Blum'];
+const SERIAL_TYPES = /Bếp|hút mùi|rửa chén|Lò|Khóa|lọc nước|Tủ lạnh/;
+const SOLD = new Set(PRODUCTS.map(p => p.id));   // mẫu: mọi mã có sẵn đều đã từng bán
+let edit = null;
+const val = id => document.getElementById(id).value.trim();
+const num = id => +val(id).replace(/[^\d]/g, '') || 0;
+function specRows(type, specs = {}) { return (SPEC_TPL[type] || ['Kích thước', 'Chất liệu, màu', 'Xuất xứ']).map(k => `<div class="field"><label>${k}</label><input data-spec="${k}" value="${specs[k] || ''}"></div>`).join(''); }
+function typeOpts(cat, cur) { return CATS.find(c => c.key === cat).types.map(t => `<option ${t === cur ? 'selected' : ''}>${t}</option>`).join(''); }
+function varRow(v = {}, locked) { return `<tr><td><input class="vCode mono" value="${v.code || ''}" ${locked ? 'readonly title="Mã đã từng bán: không đổi được vì là khoá khớp MISA"' : ''} placeholder="533.09.989"></td><td><input class="vName" value="${v.name || ''}" placeholder="Màu đen, 60cm"></td><td><input class="vOld" inputmode="numeric" value="${v.old || ''}"></td><td><input class="vPrice" inputmode="numeric" value="${v.price || ''}"></td><td><input class="vBar mono" value="${v.bar || ''}"></td><td>${locked ? '' : '<button type="button" class="btn btn-outline btn-sm" onclick="this.closest(\'tr\').remove()" aria-label="Bỏ biến thể"><i class="ti ti-x"></i></button>'}</td></tr>`; }
+function openProd(id) {
+  const p = id ? byId(id) : null; edit = p;
+  const cat = p ? p.cat : CATS[0].key, type = p ? p.type : CATS[0].types[0], locked = p && SOLD.has(p.id);
+  openModal('dlg', `
+    <h3>${p ? 'Sửa sản phẩm' : 'Thêm sản phẩm'}</h3>
+    <p class="sub">${p ? `Mã ${sku(p)} · đã có đơn bán nên mã hàng bị khoá; muốn thôi bán thì chọn Ẩn hoặc Ngừng kinh doanh.` : 'Mã hàng theo mã hãng, cũng là mã hàng bên MISA. Mã mới tự gửi sang MISA khi lưu.'}</p>
+    <div class="field"><label for="pName">Tên sản phẩm</label><input id="pName" value="${p ? p.name : ''}"><span class="sub-err" hidden>Nhập tên sản phẩm.</span></div>
+    <div class="grid-2" style="gap:12px">
+      <div class="field"><label for="pCat">Ngành hàng</label><select id="pCat" onchange="pType.innerHTML=typeOpts(this.value);pSpecs.innerHTML=specRows(pType.value)">${CATS.map(c => `<option value="${c.key}" ${c.key === cat ? 'selected' : ''}>${c.name}</option>`).join('')}</select></div>
+      <div class="field"><label for="pType">Loại</label><select id="pType" onchange="pSpecs.innerHTML=specRows(this.value)">${typeOpts(cat, type)}</select></div>
+      <div class="field"><label for="pBrand">Thương hiệu</label><select id="pBrand">${['Hafele', 'Blum', 'GEZE', 'Bosch', 'Smeg', 'Teka', 'Malloca'].map(b => `<option ${p && p.brand === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
+      <div class="field"><label for="pState">Trạng thái</label><select id="pState"><option>Đang bán</option><option>Ẩn khỏi web</option><option>Ngừng kinh doanh</option></select></div>
+    </div>
+    <h3 style="font-size:14px;margin-top:6px">Biến thể · giá</h3>
+    <div class="table-scroll"><table class="data"><thead><tr><th>Mã hàng</th><th>Biến thể</th><th>Giá niêm yết</th><th>Giá bán</th><th>Mã vạch</th><th></th></tr></thead>
+      <tbody id="vars">${p ? varRow({ code: p.code, old: p.old, price: p.price, bar: '4' + String(p.id).padStart(12, '0') }, locked) : varRow()}</tbody></table></div>
+    <button type="button" class="btn btn-outline btn-sm" style="margin:8px 0 4px" onclick="vars.insertAdjacentHTML('beforeend',varRow())"><i class="ti ti-plus"></i> Thêm biến thể</button>
+    <span class="sub-err" id="vErr" hidden></span>
+    <h3 style="font-size:14px;margin-top:14px">Thông số <span class="sub-muted" style="display:inline">· theo mẫu của loại hàng, cũng là bộ lọc trên web</span></h3>
+    <div class="grid-2" style="gap:0 12px" id="pSpecs">${specRows(type)}</div>
+    <div class="grid-2" style="gap:0 12px">
+      <div class="field"><label for="pWarr">Bảo hành (tháng)</label><input id="pWarr" type="number" min="0" value="24"></div>
+      <div class="field"><label for="pPdf">Catalogue PDF</label><input id="pPdf" type="file" accept=".pdf"></div>
+      <div class="field"><label for="pFee">Lắp đặt · loại phí trong biểu phí</label><select id="pFee">${FEE_TYPES.map(f => `<option>${f}</option>`).join('')}</select></div>
+      <div class="field"><label for="pWith">Sản phẩm đi kèm (mã, cách nhau dấu phẩy)</label><input id="pWith" placeholder="533.89.021, 570.82.230"></div>
+    </div>
+    <label class="row-flex" style="font-size:13.3px;font-weight:600"><input type="checkbox" id="pSerial" ${SERIAL_TYPES.test(type) ? 'checked' : ''}> Quản lý số serial (bảo hành theo serial, kho quét khi xuất)</label>
+    <div class="actions">
+      <button class="btn btn-outline" onclick="closeModal('dlg')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveProd()">${p ? 'Lưu thay đổi' : 'Thêm sản phẩm'}</button>
+    </div>`);
+  if (p) document.getElementById('pFee').value = FEE_TYPES.find(f => (/Bếp từ/.test(p.type) && /bếp từ/.test(f)) || (/hút mùi/.test(p.type) && /hút mùi/.test(f)) || (/rửa chén|Lò/.test(p.type) && /rửa chén/.test(f)) || (p.cat === 'khoa' && /khóa/.test(f)) || (p.brand === 'Blum' && /Blum/.test(f))) || FEE_TYPES[0];
+}
+function saveProd() {
+  const nameOk = val('pName').length >= 3, nm = document.getElementById('pName');
+  nm.nextElementSibling.hidden = nameOk; nm.setAttribute('aria-invalid', !nameOk);
+  const rows = [...document.querySelectorAll('#vars tr')].map(tr => ({ code: tr.querySelector('.vCode').value.trim(), old: +tr.querySelector('.vOld').value.replace(/[^\d]/g, ''), price: +tr.querySelector('.vPrice').value.replace(/[^\d]/g, '') }));
+  const codes = rows.map(r => r.code), dupe = codes.find((c, i) => c && (codes.indexOf(c) !== i || PRODUCTS.some(x => x !== edit && x.code === c)));
+  const msg = !rows.length ? 'Cần ít nhất một biến thể.' : rows.some(r => !r.code) ? 'Mỗi biến thể cần mã hàng.' : dupe ? `Mã ${dupe} đã có trong hệ thống hoặc bị trùng.` : rows.some(r => !r.price) ? 'Nhập giá bán cho mọi biến thể.' : rows.some(r => r.old && r.price > r.old) ? 'Giá bán đang cao hơn giá niêm yết.' : '';
+  const ve = document.getElementById('vErr'); ve.textContent = msg; ve.hidden = !msg;
+  if (!nameOk || msg) return;
+  const r = rows[0], cat = val('pCat'), type = val('pType'), brand = val('pBrand');
+  if (edit) Object.assign(edit, { name: val('pName'), cat, type, brand, price: r.price, old: r.old || null });
+  else PRODUCTS.unshift({ id: 1000 + PRODUCTS.length, cat, type, brand, name: val('pName'), code: r.code, price: r.price, old: r.old || null, tags: ['Mới'], img: 'assets/favicon.svg' });
+  closeModal('dlg'); draw();
+  toast(edit ? `Đã lưu ${val('pName') || edit.name} · ghi nhật ký thao tác` : `Đã thêm ${rows.length} mã · gửi mã mới sang MISA theo lô`);
 }
 function openImport() { document.getElementById('imp').style.display = 'flex'; }
 draw();

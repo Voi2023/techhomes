@@ -23,6 +23,8 @@ const ICO = {
   truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
   back: '<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
   chat: '<path d="M4 5h16v11H8l-4 4z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
 };
 
 /* ---- dữ liệu ---- */
@@ -65,6 +67,18 @@ const SHOP = [...DEMO, ...PRODUCTS.filter(p => !DEMO.some(d => d.code === p.code
 const prod = id => SHOP.find(p => p.id === id);
 const qs = k => new URLSearchParams(location.search).get(k);
 
+/* Tài khoản khách (tai-khoan.html): đăng nhập SĐT + OTP mô phỏng. Nhà thầu/đại lý đã duyệt thấy giá nhóm trên mọi trang.
+   Mức giảm giả định, khớp admin-customers.html · chờ Techhomes xác nhận. Không cộng dồn: giá nhóm tính trên giá bán. */
+const GROUPS = { 'Nhà thầu': { 'Häfele': 5 }, 'Đại lý': { 'Häfele': 10, Blum: 5 } };
+let acct = store.get('th_acct', null);   // { name, phone, co, mst, want, status: 'retail'|'pending'|'ok', group, in }
+const GOFF = acct?.in && acct.status === 'ok' ? GROUPS[acct.group] : null;
+if (GOFF) SHOP.forEach(p => { const d = GOFF[p.brand]; if (d) { p.list = p.price; p.price = Math.round(p.price * (1 - d / 100) / 1000) * 1000; p.gd = d; } });
+const grpTag = p => p.gd ? `<small class="grp">Giá ${acct.group} −${p.gd}%</small>` : '';
+
+/* Biểu phí lắp đặt (khớp admin-install-calendar.html, số minh hoạ). 0 = không nhận lắp qua web. */
+const FEE_INS = [[/Bếp/, 300000], [/hút mùi/i, 400000], [/rửa chén|Lò/, 350000], [/^Khóa/, 300000]];
+const insFee = p => (FEE_INS.find(([r]) => r.test(p.type)) || [0, p.cat === 'phu-kien-tu-bep' ? 150000 : 0])[1];
+
 /* ---- giỏ hàng, đơn hàng ---- */
 let cart = store.get('th_cart', []).filter(c => prod(c.id));
 let orders = store.get('th_orders', []);
@@ -85,7 +99,8 @@ function chrome(active) {
         <input id="q" type="search" placeholder="Tìm tên hoặc mã hàng, vd. 538.01.111" autocomplete="off" aria-label="Tìm sản phẩm">
         <div class="sugg" id="sugg" hidden></div></div>
       <div class="hact">
-        <a class="hbtn" href="cart.html?don=all" title="Đơn hàng của tôi">${svg(ICO.order)}<span class="t"><small>Theo dõi</small><b>Đơn hàng</b></span></a>
+        <a class="hbtn" href="tai-khoan.html" title="Tài khoản">${svg(ICO.user)}<span class="t"><small>${acct?.in ? (GOFF ? 'Giá ' + acct.group : 'Tài khoản') : 'Nhà thầu, đại lý'}</small><b>${acct?.in ? esc(acct.name.split(' ').pop() || acct.phone) : 'Đăng nhập'}</b></span></a>
+        <a class="hbtn" href="cart.html?don=all" title="Tra cứu đơn hàng">${svg(ICO.order)}<span class="t"><small>Theo dõi</small><b>Đơn hàng</b></span></a>
         <a class="hbtn" href="tel:${COMPANY.tel}">${svg(ICO.phone)}<span class="t"><small>Gọi mua hàng</small><b class="num">${COMPANY.phone}</b></span></a>
         <button class="hbtn" id="cartBtn" aria-label="Giỏ hàng">${svg(ICO.bag)}<span class="cartn num" id="cartN">0</span></button>
       </div>
@@ -94,8 +109,13 @@ function chrome(active) {
       <a href="home.html" class="${active === 'home' ? 'on' : ''}">Trang chủ</a>
       ${SPACES.map(s => `<a href="category.html?c=${s.id}" class="${active === s.id ? 'on' : ''}">${s.name}</a>`).join('')}
       <a href="category.html" class="${active === 'tat-ca' ? 'on' : ''}">Tất cả</a>
+      <button class="mm-btn" id="mmBtn" aria-expanded="false" aria-controls="mm">Ngành hàng &amp; thương hiệu</button>
       <a href="trang.html?p=du-an" class="${active === 'du-an' ? 'on' : ''}">Dự án</a><a href="trang.html?p=cua-hang" class="${active === 'cua-hang' ? 'on' : ''}">Showroom</a>
     </nav>
+    <div class="mm" id="mm" hidden>
+      ${SPACES.map(s => `<div><a class="mm-h" href="category.html?c=${s.id}">${s.name}</a>${[...new Set(SHOP.filter(p => p.cat === s.id).map(p => p.type))].map(t => `<a href="category.html?c=${s.id}&t=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}</div>`).join('')}
+      <div><span class="mm-h">Thương hiệu</span>${[...new Set(SHOP.map(p => p.brand))].map(b => `<a href="category.html?b=${encodeURIComponent(b)}">${b}</a>`).join('')}</div>
+    </div>
   </div></header>`);
   document.body.insertAdjacentHTML('beforeend', `
   <footer><div class="wrap">
@@ -108,7 +128,7 @@ function chrome(active) {
     </div>
     <div class="legal"><span class="num">Hotline ${COMPANY.phone} · ${COMPANY.phone2}</span><span>Prototype · giá và phí trả góp là số minh hoạ</span></div>
   </div></footer>
-  <div class="dock"><button class="main" id="leadBtn">${svg(ICO.chat)}<span>Nhận báo giá</span></button><a href="tel:${COMPANY.tel}">${svg(ICO.phone)}<span>Gọi</span></a></div>
+  <div class="dock"><button class="main" id="leadBtn">${svg(ICO.chat)}<span>Nhận báo giá</span></button><button id="cbBtn">${svg(ICO.phone)}<span>Gọi lại cho tôi</span></button><a href="https://zalo.me/${COMPANY.tel}" target="_blank" rel="noopener">${svg(ICO.chat)}<span>Zalo</span></a><a href="tel:${COMPANY.tel}">${svg(ICO.phone)}<span>Gọi</span></a></div>
   <div class="scrim" id="scrim"></div>
   <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="sh-h"><h2 id="shTitle"></h2><button class="x" id="shX" aria-label="Đóng">${svg(ICO.x)}</button></div>
@@ -119,6 +139,9 @@ function chrome(active) {
   saveCart();
   $('#cartBtn').onclick = openCart;
   $('#leadBtn').onclick = () => openLead();
+  $('#cbBtn').onclick = openCallback;
+  $('#mmBtn').onclick = () => { const m = $('#mm'), o = m.hidden; m.hidden = !o; $('#mmBtn').setAttribute('aria-expanded', o); };
+  document.addEventListener('click', e => { if (!e.target.closest('#mm,#mmBtn')) { $('#mm').hidden = true; $('#mmBtn').setAttribute('aria-expanded', 'false'); } });
   $('#shX').onclick = closeSheet; $('#scrim').onclick = closeSheet;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   searchBox();
@@ -189,13 +212,28 @@ function openLead(product) {
 }
 
 /* ---- thẻ sản phẩm ---- */
+function openCallback() {
+  openSheet('Gọi lại cho tôi', `<p class="hint">Để lại số điện thoại, tư vấn viên gọi lại. Giờ làm việc: Thứ 2 – Thứ 7, 08:30 – 17:30.</p>
+    <div class="field"><label for="cbPhone">Số điện thoại</label><input id="cbPhone" inputmode="tel" autocomplete="tel" value="${esc(acct?.phone || '')}"><span class="err" hidden>Cần 10 chữ số, bắt đầu bằng 0.</span></div>
+    <div class="field"><label for="cbWhen">Gọi lúc</label><select id="cbWhen"><option>Càng sớm càng tốt</option><option>Trong hôm nay</option><option>Sáng mai</option><option>Chiều mai</option></select></div>
+    <div class="field"><label for="cbAbout">Cần tư vấn về (không bắt buộc)</label><input id="cbAbout" placeholder="Vd. bếp từ, khóa vân tay, tủ bếp…"></div>`,
+    `<button class="btn red" id="cbSend">Gọi lại cho tôi</button>`);
+  $('#cbSend').onclick = () => {
+    const ph = $('#cbPhone'), ok = /^0\d{9}$/.test(ph.value.replace(/\s/g, ''));
+    ph.setAttribute('aria-invalid', !ok); ph.nextElementSibling.hidden = ok;
+    if (!ok) return ph.focus();
+    $('#shB').innerHTML = `<div class="done"><div class="okc">${svg(ICO.ok)}</div><b style="font-size:18px">Đã nhận số ${esc(ph.value)}</b><p class="hint">Tư vấn viên gọi lại ${$('#cbWhen').value.toLowerCase()}. Bản thật: yêu cầu báo về Telegram nhóm bán hàng.</p></div>`;
+    $('#shF').innerHTML = '';
+  };
+}
+
 function card(p) {
   const off = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
   const badge = off ? `<span class="badge">−${off}%</span>` : (p.isNew ? `<span class="badge dark">Mới</span>` : '');
   const alt = p.imgs[1] ? `<img class="alt" src="${p.imgs[1]}" alt="" loading="lazy">` : '';
   return `<a class="card" href="product.html?id=${p.id}"><div class="ph"><img src="${p.imgs[0]}" alt="${esc(p.name)}" loading="lazy">${alt}${badge}</div>
     <div class="br">${p.brand}</div><div class="nm">${esc(p.name)}</div><div class="cd">Mã ${p.code}</div>
-    <div class="pr"><b class="num">${money(p.price)}</b>${p.old ? `<s class="num">${money(p.old)}</s>` : ''}</div>
+    <div class="pr"><b class="num">${money(p.price)}</b>${p.old ? `<s class="num">${money(p.old)}</s>` : ''}</div>${grpTag(p)}
     ${p.price >= INS_MIN ? `<div class="ins">Trả góp 0% từ <span class="num">${money(minMonthly(p.price))}</span>/tháng</div>` : ''}</a>`;
 }
 
@@ -245,7 +283,8 @@ function viewCat() {
   chrome(sp ? id : 'tat-ca');
   const base = q ? SHOP.filter(p => [p.name, p.code, p.brand].some(v => norm(v).includes(norm(q)))) : sp ? SHOP.filter(p => p.cat === id) : SHOP;
   const types = [...new Set(base.map(p => p.type))], brands = [...new Set(base.map(p => p.brand))], bs = bands(base);
-  const title = q ? `Kết quả cho "${esc(q)}"` : sp ? sp.name : 'Tất cả sản phẩm';
+  const qb = qs('b'), qt = qs('t');
+  const title = q ? `Kết quả cho "${esc(q)}"` : sp ? sp.name : qb ? `Thương hiệu ${esc(qb)}` : 'Tất cả sản phẩm';
   const chips = (k, list, label) => list.length > 1 ? `<div class="frow"><span>${label}</span>${list.map(t => `<button class="chip" data-k="${k}" data-v="${esc(t)}" aria-pressed="false">${esc(t)}<small>${base.filter(p => p[k] === t).length}</small></button>`).join('')}</div>` : '';
   $('#view').innerHTML = `<div class="wrap"><div class="crumb"><a href="home.html">Trang chủ</a><span>/</span><span>${title}</span></div>
     <div class="chead"><div><h1>${title}</h1><p><span class="num" id="cnt">${base.length}</span> sản phẩm</p></div></div>
@@ -253,7 +292,8 @@ function viewCat() {
       <div class="frow">${bs.length ? `<span>Khoảng giá</span>${bs.map(b => `<button class="chip" data-k="band" data-v="${b.k}" aria-pressed="false">${b.l}</button>`).join('')}` : ''}
         <label class="sort">Sắp xếp <select id="sortSel"><option value="pop">Phổ biến</option><option value="asc">Giá thấp → cao</option><option value="desc">Giá cao → thấp</option></select></label></div></div>
     <div class="grid" id="cgrid"></div><div style="height:40px"></div></div>`;
-  const F = { type: null, brand: null, band: null, sort: 'pop' };
+  const F = { type: types.includes(qt) ? qt : null, brand: brands.includes(qb) ? qb : null, band: null, sort: 'pop' };
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', F[x.dataset.k] === x.dataset.v));
   const draw = () => {
     let l = base.filter(p => (!F.type || p.type === F.type) && (!F.brand || p.brand === F.brand) && (!F.band || bs.find(b => b.k === F.band).f(p)));
     if (F.sort !== 'pop') l = [...l].sort((a, b) => F.sort === 'asc' ? a.price - b.price : b.price - a.price);
@@ -280,7 +320,9 @@ function viewProduct() {
       <div class="buy"><div class="br">${p.brand}</div><h1>${esc(p.name)}</h1>
         <div class="code">Mã hàng <b class="num">${p.code}</b>${p.model ? ` · Model ${p.model}` : ''}<button id="copyCode">Chép mã</button></div>
         <div class="price"><b class="num">${money(p.price)}</b>${p.old ? `<s class="num">${money(p.old)}</s><span class="off">−${off}%</span>` : ''}</div>
-        <div class="vat">Giá đã gồm VAT · giá minh hoạ</div>
+        ${p.gd ? `<div class="grpline">Giá nhóm <b>${esc(acct.group)}</b>: giá bán ${money(p.list)} − ${p.gd}% ${p.brand}</div>` : ''}
+        <div class="vat">Giá đã gồm VAT · giá minh hoạ${GOFF ? '' : ' · <a href="tai-khoan.html">nhà thầu, đại lý đăng nhập để xem giá nhóm</a>'}</div>
+        ${insFee(p) ? `<div class="vat">${svg(ICO.tool)} Nhận lắp đặt tận nơi · phí ${money(insFee(p))} · chọn ngày khi đặt hàng</div>` : ''}
         ${p.price >= INS_MIN ? `<div class="insline"><div><b>Trả góp 0% từ <span class="num">${money(minMonthly(p.price))}</span>/tháng</b><small>Qua thẻ tín dụng, 12 tháng · cổng Payoo</small></div><button class="btn ghost sm" id="insBtn">Tính trả góp</button></div>`
           : `<div class="insline"><div><b>Trả góp áp dụng cho đơn từ ${money(INS_MIN)}</b><small>Thêm sản phẩm khác vào giỏ để trả góp cả đơn</small></div></div>`}
         <div class="acts"><div class="qty"><button id="qm" aria-label="Bớt">−</button><input id="qv" value="1" inputmode="numeric" aria-label="Số lượng"><button id="qp" aria-label="Thêm">+</button></div>
@@ -304,7 +346,26 @@ function viewProduct() {
 }
 
 /* ===== ĐẶT HÀNG (cart.html) · ?don=<mã> xem đơn · ?don=all danh sách đơn ===== */
-const ST = { new: ['new', 'Chờ gọi xác nhận'], 'bank-wait': ['wait', 'Chờ chuyển khoản QR'], 'pay-wait': ['wait', 'Chờ thanh toán Payoo'], paid: ['paid', 'Đã thanh toán · chờ giao'], 'pay-fail': ['fail', 'Thanh toán chưa thành công'] };
+/* Đặt lịch lắp đặt: đặt kèm ở trang đặt hàng, hoặc đặt sau ở trang đơn. Yêu cầu vào Lịch lắp đặt, trạng thái Chờ xếp lịch. */
+const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
+function insForm(items, addr) {
+  return `${items.filter(i => insFee(prod(i.id))).map(i => { const p = prod(i.id);
+      return `<label class="chk"><input type="checkbox" class="insI" data-id="${p.id}" data-q="${i.q}" checked> <span>${esc(p.name)} × ${i.q} · <span class="num">${money(insFee(p) * i.q)}</span></span></label>`; }).join('')}
+    ${addr != null ? `<div class="field"><label for="iAddr">Địa chỉ lắp</label><input id="iAddr" value="${esc(addr)}"><span class="err" hidden>Nhập địa chỉ lắp.</span></div>` : ''}
+    <div class="f2"><div class="field"><label for="iDate">Ngày mong muốn</label><input id="iDate" type="date" min="${tomorrow()}" value="${tomorrow()}"><span class="err" hidden>Chọn từ ngày mai trở đi.</span></div>
+      <div class="field"><label for="iSlot">Buổi</label><select id="iSlot"><option>Sáng 8:00 – 12:00</option><option>Chiều 13:00 – 17:00</option></select></div></div>
+    <p class="hint">Phí theo biểu phí lắp đặt (số minh hoạ). Điều phối gọi chốt giờ trước 1 ngày; phát sinh như khoét đá, đi ống báo giá trước khi làm.</p>`;
+}
+const insPick = () => [...document.querySelectorAll('.insI:checked')].map(c => ({ id: c.dataset.id, q: +c.dataset.q, fee: insFee(prod(c.dataset.id)) * +c.dataset.q }));
+function insRead(addr) {
+  const lines = insPick(), d = $('#iDate'), okD = !!d.value && d.value >= tomorrow();
+  d.setAttribute('aria-invalid', !okD); d.nextElementSibling.hidden = okD;
+  if (!okD) return { err: d };
+  if (!lines.length) { toast('Chọn ít nhất một sản phẩm cần lắp'); return { err: $('.insI') }; }
+  return { lines, date: d.value, slot: $('#iSlot').value, addr, fee: lines.reduce((a, l) => a + l.fee, 0), st: 'Chờ xếp lịch' };
+}
+
+const ST = { new: ['new', 'Chờ gọi xác nhận'], cancel: ['fail', 'Đã huỷ'], 'bank-wait': ['wait', 'Chờ chuyển khoản QR'], 'pay-wait': ['wait', 'Chờ thanh toán Payoo'], paid: ['paid', 'Đã thanh toán · chờ giao'], 'pay-fail': ['fail', 'Thanh toán chưa thành công'] };
 const PAYNAME = { cod: 'Tiền mặt khi nhận', bank: 'Chuyển khoản QR', ins: 'Trả góp qua Payoo' };
 function viewCheckout() {
   chrome('');
@@ -318,12 +379,15 @@ function viewCheckout() {
   $('#view').innerHTML = `<div class="wrap"><div class="crumb"><a href="home.html">Trang chủ</a><span>/</span><span>Đặt hàng</span></div>
   <section class="co"><form id="coForm" novalidate><h1>Đặt hàng</h1><div class="formerr" id="coErr" hidden></div>
     <fieldset class="fs"><legend>Người nhận</legend>
-      <div class="f2">${fld('fName', 'Họ tên', 'autocomplete="name"', 'Nhập họ tên người nhận.')}${fld('fPhone', 'Số điện thoại', 'inputmode="tel" autocomplete="tel"', 'Cần 10 chữ số, bắt đầu bằng 0.')}</div>
+      <div class="f2">${fld('fName', 'Họ tên', `autocomplete="name" value="${esc(acct?.in ? acct.name : '')}"`, 'Nhập họ tên người nhận.')}${fld('fPhone', 'Số điện thoại', `inputmode="tel" autocomplete="tel" value="${esc(acct?.in ? acct.phone : '')}"`, 'Cần 10 chữ số, bắt đầu bằng 0.')}</div>
       ${fld('fEmail', 'Email (không bắt buộc)', 'type="email" autocomplete="email"', 'Email chưa đúng dạng.')}</fieldset>
     <fieldset class="fs"><legend>Giao hàng</legend>
       <div class="field"><label for="fArea">Khu vực</label><select id="fArea">${AREAS.map(a => `<option value="${a.k}">${a.l} · ${a.days}</option>`).join('')}</select></div>
       ${fld('fAddr', 'Địa chỉ', 'autocomplete="street-address" placeholder="Số nhà, đường, phường/xã"', 'Nhập địa chỉ nhận hàng.')}
-      ${fld('fNote', 'Ghi chú (không bắt buộc)', 'placeholder="Giờ nhận, thang hàng, cần lắp đặt…"')}</fieldset>
+      ${fld('fNote', 'Ghi chú (không bắt buộc)', 'placeholder="Giờ nhận, thang hàng…"')}</fieldset>
+    ${cart.some(c => insFee(prod(c.id))) ? `<fieldset class="fs"><legend>Lắp đặt</legend>
+      <label class="chk"><input type="checkbox" id="fIns"> <span>Đặt lịch lắp đặt luôn · thợ Techhomes lắp tại địa chỉ giao hàng</span></label>
+      <div id="insBox" class="insbox" hidden>${insForm(cart)}</div></fieldset>` : ''}
     <fieldset class="fs"><legend>Thanh toán</legend><div class="pm" id="pm" role="radiogroup"></div><div id="pmDetail"></div></fieldset>
     <fieldset class="fs"><legend>Hóa đơn và đồng ý</legend>
       <label class="chk"><input type="checkbox" id="fInv"> Xuất hóa đơn công ty</label>
@@ -348,10 +412,10 @@ function viewCheckout() {
     sumDraw();
   };
   const sumDraw = () => {
-    const area = AREAS.find(a => a.k === S.area), t = cartTotal();
+    const area = AREAS.find(a => a.k === S.area), t = cartTotal(), ifee = $('#fIns')?.checked ? insPick().reduce((a, l) => a + l.fee, 0) : 0;
     $('#osum').innerHTML = `<h2>Đơn hàng</h2>${cart.map(c => { const p = prod(c.id); return `<div class="citem"><img src="${p.imgs[0]}" alt=""><div><div style="font-weight:500;line-height:1.3">${esc(p.name)}</div><small>Mã ${p.code}</small>
         <div class="qty" style="margin-top:4px"><button type="button" data-d="-1" data-id="${p.id}" aria-label="Bớt" style="height:30px;width:30px">−</button><input value="${c.q}" readonly aria-label="Số lượng" style="width:28px"><button type="button" data-d="1" data-id="${p.id}" aria-label="Thêm" style="height:30px;width:30px">+</button></div></div><b class="num">${money(p.price * c.q)}</b></div>`; }).join('')}
-      <div class="sum"><div><span>Tạm tính</span><span class="num">${money(t)}</span></div><div><span>Phí giao (${area.days})</span><span>${area.hcm ? '<mark>theo chính sách</mark>' : 'Báo khi xác nhận'}</span></div><div class="big"><span>Tổng</span><span class="num">${money(t)}</span></div><small>Giá đã gồm VAT · giá minh hoạ</small></div>
+      <div class="sum"><div><span>Tạm tính</span><span class="num">${money(t)}</span></div><div><span>Phí giao (${area.days})</span><span>${area.hcm ? '<mark>theo chính sách</mark>' : 'Báo khi xác nhận'}</span></div>${ifee ? `<div><span>Lắp đặt</span><span class="num">${money(ifee)}</span></div>` : ''}<div class="big"><span>Tổng</span><span class="num">${money(t + ifee)}</span></div><small>Giá đã gồm VAT · giá minh hoạ</small></div>
       <button class="btn red" id="placeBtn">${S.pay === 'ins' ? 'Đặt hàng và sang cổng Payoo' : 'Đặt hàng'}</button>
       <p class="hint">Techhomes gọi xác nhận trước khi giao. <a href="trang.html?cs=doi-tra" target="_blank">Đổi trả</a> · <a href="trang.html?cs=van-chuyen" target="_blank">Vận chuyển</a></p>`;
     $('#placeBtn').onclick = place;
@@ -363,9 +427,12 @@ function viewCheckout() {
   });
   $('#osum').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return;
     const it = cart.find(c => c.id === b.dataset.id); it.q += +b.dataset.d; if (it.q < 1) cart = cart.filter(c => c !== it); saveCart();
+    if ($('#insBox')) $('#insBox').innerHTML = insForm(cart);
     cart.length ? pmDraw() : location.reload(); });
   $('#fArea').onchange = e => { S.area = e.target.value; pmDraw(); };
   $('#fInv').onchange = e => { $('#invBox').hidden = !e.target.checked; };
+  $('#fIns')?.addEventListener('change', e => { $('#insBox').hidden = !e.target.checked; sumDraw(); });
+  $('#insBox')?.addEventListener('change', e => { if (e.target.matches('.insI')) sumDraw(); });
   pmDraw();
   function place() {
     const errs = [], val = id => $('#' + id).value.trim();
@@ -375,9 +442,11 @@ function viewCheckout() {
     if ($('#fInv').checked) { chk('fCo', val('fCo').length >= 3); chk('fTax', /^(\d{10}|\d{13})$/.test(val('fTax').replace(/[\s-]/g, ''))); }
     const cs = $('#fConsent').checked; $('#eConsent').hidden = cs; if (!cs) errs.push($('#fConsent'));
     if (S.pay === 'ins' && !S.bank) { errs.push($('#pm')); toast('Chọn ngân hàng phát hành thẻ'); }
+    let ins = null;
+    if ($('#fIns')?.checked) { ins = insRead(val('fAddr')); if (ins.err) { errs.push(ins.err); ins = null; } }
     if (errs.length) { $('#coErr').hidden = false; $('#coErr').textContent = `Còn ${errs.length} chỗ cần sửa trước khi đặt hàng.`; return errs[0].focus(); }
     const d = new Date(), id = 'TH' + d.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
-    const o = { id, at: Date.now(), items: cart.map(c => ({ ...c })), total: cartTotal(), pay: S.pay, bank: S.bank, term: S.term,
+    const o = { id, at: Date.now(), items: cart.map(c => ({ ...c, price: prod(c.id).price })), total: cartTotal() + (ins?.fee || 0), install: ins, pay: S.pay, bank: S.bank, term: S.term,
       name: val('fName'), phone: val('fPhone').replace(/\s/g, ''), addr: val('fAddr'), status: S.pay === 'ins' ? 'pay-wait' : S.pay === 'bank' ? 'bank-wait' : 'new' };
     orders.unshift(o); store.set('th_orders', orders); cart = []; saveCart();
     if (S.pay === 'ins') openGateway(o); else location.href = 'cart.html?don=' + o.id;
@@ -395,24 +464,50 @@ function openGateway(o) {
 }
 function viewOrder(id) {
   const o = orders.find(x => x.id === id); if (!o) return viewOrders();
-  const [cls, lab] = ST[o.status], ok = o.status !== 'pay-fail';
+  const [cls, lab] = ST[o.status], gone = o.status === 'cancel', ok = o.status !== 'pay-fail' && !gone;
+  const canCancel = ['new', 'bank-wait'].includes(o.status), canIns = ok && !o.install && o.items.some(i => prod(i.id) && insFee(prod(i.id)));
+  const I = o.install;
   $('#view').innerHTML = `<div class="wrap"><div class="result">
-    <div class="head"><div class="okc" style="${ok ? '' : 'background:var(--red-wash);color:var(--red)'}">${svg(ok ? ICO.ok : ICO.x)}</div><div><h1>${ok ? 'Đã nhận đơn hàng' : 'Thanh toán chưa thành công'}</h1><span class="status ${cls}">${lab}</span></div></div>
-    ${ok ? '' : `<p class="hint">Đơn vẫn được giữ, chưa bị trừ tiền. Thử lại với thẻ khác hoặc đổi sang chuyển khoản. Cần hỗ trợ: ${COMPANY.phone}.</p><div class="ctas"><button class="btn ghost" id="toBank">Đổi sang chuyển khoản</button></div>`}
+    <div class="head"><div class="okc" style="${ok ? '' : 'background:var(--red-wash);color:var(--red)'}">${svg(ok ? ICO.ok : ICO.x)}</div><div><h1>${gone ? 'Đơn đã huỷ' : ok ? 'Đã nhận đơn hàng' : 'Thanh toán chưa thành công'}</h1><span class="status ${cls}">${lab}</span></div></div>
+    ${ok || gone ? '' : `<p class="hint">Đơn vẫn được giữ, chưa bị trừ tiền. Thử lại với thẻ khác hoặc đổi sang chuyển khoản. Cần hỗ trợ: ${COMPANY.phone}.</p><div class="ctas"><button class="btn ghost" id="toBank">Đổi sang chuyển khoản</button></div>`}
     <div class="kv"><span>Mã đơn</span><b class="num">${o.id}</b><span>Ngày đặt</span><span style="color:var(--ink)">${dmy(o.at)}</span><span>Người nhận</span><span style="color:var(--ink)">${esc(o.name)} · ${esc(o.phone)}</span><span>Địa chỉ</span><span style="color:var(--ink)">${esc(o.addr)}</span><span>Thanh toán</span><span style="color:var(--ink)">${PAYNAME[o.pay]}${o.pay === 'ins' ? ` · ${o.bank} · ${o.term} tháng` : ''}</span><span>Tổng</span><b class="num">${money(o.total)}</b></div>
     ${o.status === 'bank-wait' ? `<div class="sum"><div><span>Mã VietQR</span><mark>tạo khi có tài khoản công ty</mark></div><div><span>Nội dung chuyển khoản</span><b class="num">${o.id.replace(/[^A-Za-z0-9]/g, '')}</b></div><div><span>Số tiền</span><b class="num">${money(o.total)}</b></div><small>Giữ nguyên nội dung để đơn tự xác nhận khi tiền về.</small></div><button class="btn ghost" id="markPaid">Mô phỏng: tiền về khớp nội dung</button>` : ''}
-    ${ok ? `<div class="track"><div class="on">Đã đặt</div><div class="${o.status === 'paid' ? 'on' : ''}">Gọi xác nhận</div><div>Đang giao</div><div>Đã nhận</div></div>` : ''}
-    <div class="ctas"><a class="btn ghost" href="cart.html?don=all">Tất cả đơn hàng</a><a class="btn ghost" href="trang.html?kn=${o.id}">Gửi khiếu nại về đơn này</a></div></div></div>`;
+    ${ok ? `<div class="track"${I ? ' style="grid-template-columns:repeat(5,1fr)"' : ''}><div class="on">Đã đặt</div><div class="${o.status === 'paid' ? 'on' : ''}">Gọi xác nhận</div><div>Đang giao</div><div>Đã nhận</div>${I ? '<div>Đã lắp</div>' : ''}</div>` : ''}
+    ${I ? `<div class="sum"><div><span>${svg(ICO.tool)} Lắp đặt</span><span class="status wait">${I.st}</span></div><div><span>Ngày mong muốn</span><b>${dmy(I.date)} · ${I.slot}</b></div><div><span>Thiết bị</span><span>${I.lines.map(l => `${esc(prod(l.id)?.name || l.id)} × ${l.q}`).join(', ')}</span></div><div><span>Địa chỉ</span><span>${esc(I.addr)}</span></div><div><span>Phí lắp</span><b class="num">${money(I.fee)}</b></div>
+      <small>Điều phối gọi chốt giờ. Sau khi lắp xong, đây hiện tên thợ, ảnh nghiệm thu, biên bản có chữ ký và phiếu bảo hành điện tử theo số serial.</small></div>` : ''}
+    <div class="ctas">${canIns ? `<button class="btn" id="insLater">${svg(ICO.tool)} Đặt lịch lắp đặt</button>` : ''}${canCancel ? '<button class="btn ghost" id="cancelBtn">Huỷ đơn</button>' : ''}
+      <a class="btn ghost" href="cart.html?don=all">Tra cứu đơn khác</a>${gone ? '' : `<a class="btn ghost" href="trang.html?kn=${o.id}">Gửi khiếu nại về đơn này</a>`}</div>
+    ${ok && !canCancel ? `<p class="hint">Đơn đã xác nhận nên không tự huỷ được trên web. Cần đổi, huỷ: gọi ${COMPANY.phone}.</p>` : ''}</div></div>`;
   const set = (st, pay) => { o.status = st; if (pay) o.pay = pay; store.set('th_orders', orders); viewOrder(id); };
+  $('#cancelBtn')?.addEventListener('click', () => { if (confirm(`Huỷ đơn ${o.id}? Đơn còn chờ xác nhận nên huỷ được ngay.`)) { if (o.install) o.install.st = 'Đã huỷ'; set('cancel'); toast('Đã huỷ đơn ' + o.id); } });
+  $('#insLater')?.addEventListener('click', () => {
+    openSheet('Đặt lịch lắp đặt', `<p class="hint">Đơn ${o.id} · chọn thiết bị cần lắp, ngày và buổi.</p>${insForm(o.items.filter(i => prod(i.id)), o.addr)}`, `<button class="btn red" id="insSave">Gửi yêu cầu lắp đặt</button>`);
+    $('#insSave').onclick = () => {
+      const a = $('#iAddr'), okA = a.value.trim().length >= 6; a.setAttribute('aria-invalid', !okA); a.nextElementSibling.hidden = okA; if (!okA) return a.focus();
+      const r = insRead(a.value.trim()); if (r.err) return r.err.focus();
+      o.install = r; o.total += r.fee; store.set('th_orders', orders); closeSheet(); viewOrder(id); toast('Đã gửi yêu cầu lắp đặt · chờ xếp lịch');
+    };
+  });
   $('#toBank')?.addEventListener('click', () => set('bank-wait', 'bank'));
   $('#markPaid')?.addEventListener('click', () => { set('paid'); toast('Đơn đã chuyển "Đã thanh toán"'); });
 }
 function viewOrders() {
   $('#view').innerHTML = `<div class="wrap"><div class="crumb"><a href="home.html">Trang chủ</a><span>/</span><span>Đơn hàng</span></div>
-    <div class="chead"><div><h1>Đơn hàng của tôi</h1><p>Lưu trên trình duyệt này. Bản thật tra bằng số điện thoại + mã đơn, không cần tạo tài khoản.</p></div></div>
+    <div class="chead"><div><h1>Tra cứu đơn hàng</h1><p>Nhập mã đơn và số điện thoại đặt hàng. Không cần tạo tài khoản.</p></div></div>
+    <form class="lookup" id="lkForm" novalidate><div class="field"><label for="lkId">Mã đơn</label><input id="lkId" placeholder="Vd. TH261201-1234" autocomplete="off"></div>
+      <div class="field"><label for="lkPhone">Số điện thoại</label><input id="lkPhone" inputmode="tel" autocomplete="tel"></div>
+      <button class="btn">Tra cứu</button><p class="err" id="lkErr" hidden role="alert"></p></form>
+    <h2 style="font-size:22px;margin:28px 0 12px">Đơn đã đặt trên máy này</h2>
     <div style="display:grid;gap:12px;padding-bottom:56px">${orders.length ? orders.map(o => { const [c, l] = ST[o.status]; return `<a class="shop" href="cart.html?don=${o.id}" style="text-decoration:none"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b class="num">${o.id}</b><span class="status ${c}">${l}</span></div><p>${dmy(o.at)} · ${o.items.reduce((a, i) => a + i.q, 0)} sản phẩm · ${PAYNAME[o.pay]}</p><b class="num">${money(o.total)}</b></a>`; }).join('')
       : `<div class="empty">Chưa có đơn nào. <a class="link" href="category.html">Xem sản phẩm</a></div>`}
       ${tickets.length ? `<h2 style="font-size:22px;margin-top:20px">Khiếu nại</h2>${tickets.map(t => `<div class="shop"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b class="num">${t.id}</b><span class="status new">Đã gửi</span></div><p>${esc(t.type)} · ${t.order ? 'đơn ' + t.order + ' · ' : ''}${dmy(t.at)}</p><div class="kv"><span>Xác nhận tiếp nhận trước</span><b>${dmy(t.ack)}</b><span>Bắt đầu thương lượng trước</span><b>${dmy(t.neg)}</b></div></div>`).join('')}` : ''}</div></div>`;
+  $('#lkForm').onsubmit = e => {
+    e.preventDefault();
+    const id = $('#lkId').value.trim().toUpperCase(), ph = $('#lkPhone').value.replace(/\s/g, ''), er = $('#lkErr');
+    const o = orders.find(x => x.id.toUpperCase() === id && x.phone === ph);
+    if (o) return location.href = 'cart.html?don=' + o.id;
+    er.hidden = false; er.textContent = !id || !ph ? 'Nhập cả mã đơn và số điện thoại.' : 'Không thấy đơn khớp mã và số điện thoại này. Kiểm tra tin nhắn xác nhận đơn, hoặc gọi ' + COMPANY.phone + '.';
+  };
 }
 
 /* ===== TRANG NỘI DUNG (trang.html) · ?cs=<chính sách> · ?p=<trang thông tin | du-an | du-an-N> · ?kn=<mã đơn> khiếu nại ===== */
@@ -500,4 +595,68 @@ function viewComplaint(orderId) {
   };
 }
 
-function webPage(kind) { ({ home: viewHome, cat: viewCat, product: viewProduct, checkout: viewCheckout, doc: viewDoc })[kind](); }
+/* ===== TÀI KHOẢN (tai-khoan.html): khách lẻ mua không cần tài khoản; nhà thầu, đại lý đăng ký để thấy giá nhóm ===== */
+const OTP_DEMO = '246810';
+const saveAcct = a => { store.set('th_acct', a); location.reload(); };
+function viewAccount() {
+  chrome('');
+  const okPhone = v => /^0\d{9}$/.test(v.replace(/\s/g, ''));
+  const regForm = `<form class="acc-box" id="regForm" novalidate><h2>Đăng ký nhà thầu / đại lý</h2>
+      <p class="hint">Dành cho nhà thầu, kiến trúc sư, xưởng tủ bếp, cửa hàng mua về bán lại. Techhomes duyệt trong giờ làm việc; được duyệt thì mọi trang hiện giá của nhóm.</p>
+      <div class="f2"><div class="field"><label for="rName">Họ tên</label><input id="rName" autocomplete="name" value="${esc(acct?.name || '')}"><span class="err" hidden>Nhập họ tên.</span></div>
+        <div class="field"><label for="rPhone">Số điện thoại</label><input id="rPhone" inputmode="tel" autocomplete="tel" value="${esc(acct?.phone || '')}"><span class="err" hidden>Cần 10 chữ số, bắt đầu bằng 0.</span></div></div>
+      <div class="field"><label for="rCo">Công ty / cửa hàng</label><input id="rCo" autocomplete="organization"><span class="err" hidden>Nhập tên công ty hoặc cửa hàng.</span></div>
+      <div class="f2"><div class="field"><label for="rMst">Mã số thuế (nếu có)</label><input id="rMst" inputmode="numeric"><span class="err" hidden>Mã số thuế gồm 10 hoặc 13 chữ số.</span></div>
+        <div class="field"><label for="rWant">Quý khách là</label><select id="rWant"><option value="Nhà thầu">Nhà thầu, kiến trúc sư, xưởng tủ bếp</option><option value="Đại lý">Đại lý, cửa hàng bán lại</option></select></div></div>
+      <label class="chk"><input type="checkbox" id="rOk"> <span>Tôi đồng ý cho Techhomes xử lý thông tin trên để duyệt tài khoản và báo giá, theo <a href="trang.html?cs=bao-mat" target="_blank">Chính sách bảo vệ dữ liệu cá nhân</a>.</span></label>
+      <button class="btn red">Gửi đăng ký</button></form>`;
+  if (!acct?.in) {
+    $('#view').innerHTML = `<div class="wrap"><div class="crumb"><a href="home.html">Trang chủ</a><span>/</span><span>Tài khoản</span></div>
+      <div class="chead"><div><h1>Tài khoản</h1><p>Khách lẻ mua hàng không cần tài khoản. Tra đơn ở <a class="link" href="cart.html?don=all">Tra cứu đơn hàng</a>.</p></div></div>
+      <div class="acc"><form class="acc-box" id="loginForm" novalidate><h2>Đăng nhập</h2><p class="hint">Bằng số điện thoại, nhận mã OTP qua tin nhắn.</p>
+        <div class="field"><label for="lgPhone">Số điện thoại</label><input id="lgPhone" inputmode="tel" autocomplete="tel"><span class="err" hidden>Cần 10 chữ số, bắt đầu bằng 0.</span></div>
+        <div class="field" id="otpBox" hidden><label for="lgOtp">Mã OTP 6 số</label><input id="lgOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><span class="err" hidden>Mã chưa đúng.</span><small class="hint">Mô phỏng: mã là <b>${OTP_DEMO}</b>. Bản thật gửi qua SMS/Zalo, hết hạn sau 5 phút.</small></div>
+        <button class="btn" id="lgBtn">Gửi mã OTP</button></form>${regForm}</div><div style="height:56px"></div></div>`;
+    $('#loginForm').onsubmit = e => {
+      e.preventDefault();
+      const ph = $('#lgPhone'), v = ph.value.replace(/\s/g, ''), ok = okPhone(v);
+      ph.setAttribute('aria-invalid', !ok); ph.nextElementSibling.hidden = ok; if (!ok) return ph.focus();
+      if ($('#otpBox').hidden) { $('#otpBox').hidden = false; $('#lgBtn').textContent = 'Đăng nhập'; $('#lgOtp').focus(); return toast('Đã gửi mã OTP tới ' + v); }
+      const otp = $('#lgOtp'), good = otp.value === OTP_DEMO; otp.setAttribute('aria-invalid', !good); otp.nextElementSibling.hidden = good; if (!good) return otp.focus();
+      saveAcct(acct?.phone === v ? { ...acct, in: true } : { name: '', phone: v, status: 'retail', in: true });
+    };
+  } else {
+    const mine = orders.filter(o => o.phone === acct.phone);
+    const stLine = { retail: ['new', 'Khách lẻ · giá bán chung'], pending: ['wait', `Chờ Techhomes duyệt vào nhóm ${acct.want}`], ok: ['paid', `Nhóm ${acct.group}`] }[acct.status];
+    $('#view').innerHTML = `<div class="wrap"><div class="crumb"><a href="home.html">Trang chủ</a><span>/</span><span>Tài khoản</span></div>
+      <div class="chead"><div><h1>${esc(acct.name || 'Tài khoản')}</h1><p>${esc(acct.phone)}${acct.co ? ' · ' + esc(acct.co) : ''} &nbsp;<span class="status ${stLine[0]}">${stLine[1]}</span></p></div>
+        <button class="btn ghost" id="logout">Đăng xuất</button></div>
+      ${acct.status === 'ok' ? `<div class="grpbox">Đang thấy giá nhóm <b>${esc(acct.group)}</b>: ${Object.entries(GROUPS[acct.group]).map(([b, d]) => `${b} −${d}%`).join(' · ')} trên giá bán. Khuyến mãi và giá nhóm không cộng dồn. <a class="link" href="category.html">Xem sản phẩm</a></div>` : ''}
+      ${acct.status === 'pending' ? `<div class="grpbox">Đã nhận đăng ký${acct.co ? ' của ' + esc(acct.co) : ''}. Duyệt xong, quý khách nhận tin nhắn và thấy giá nhóm khi đăng nhập. Trong lúc chờ, giá hiện là giá bán chung.
+        <div style="margin-top:10px"><button class="btn ghost" id="simOk">Mô phỏng: Techhomes duyệt vào nhóm ${esc(acct.want)}</button></div></div>` : ''}
+      <div class="acc">
+        <section class="acc-box"><h2>Đơn hàng</h2>${mine.length ? mine.map(o => { const [c, l] = ST[o.status];
+          return `<div class="acc-row"><div><a class="link num" href="cart.html?don=${o.id}">${o.id}</a><small>${dmy(o.at)} · ${o.items.reduce((a, i) => a + i.q, 0)} sản phẩm · <span class="num">${money(o.total)}</span></small></div><span class="status ${c}">${l}</span><button class="btn ghost sm" data-re="${o.id}">Đặt lại</button></div>`; }).join('')
+          : `<p class="hint">Chưa có đơn nào đặt bằng số ${esc(acct.phone)}.</p>`}</section>
+        <section class="acc-box"><h2>Báo giá đã nhận</h2><p class="hint">Báo giá Techhomes gửi (PDF và link xem online) hiện ở đây; bấm đồng ý để chuyển thành đơn với đúng giá đã báo.</p><p><button class="link" id="askQ">Gửi yêu cầu báo giá</button></p>
+          <h2 style="margin-top:18px">Hoá đơn &amp; phiếu bảo hành</h2><p class="hint">Hoá đơn điện tử và phiếu bảo hành theo số serial hiện sau khi đơn giao hoặc lắp xong.</p></section>
+        ${acct.status === 'retail' ? regForm : ''}</div><div style="height:56px"></div></div>`;
+    $('#logout').onclick = () => saveAcct({ ...acct, in: false });
+    $('#simOk')?.addEventListener('click', () => saveAcct({ ...acct, status: 'ok', group: acct.want }));
+    $('#askQ').onclick = () => openLead();
+    $('#view').addEventListener('click', e => { const b = e.target.closest('[data-re]'); if (!b) return;
+      const o = orders.find(x => x.id === b.dataset.re); o.items.filter(i => prod(i.id)).forEach(i => addCart(i.id, i.q, true)); location.href = 'cart.html'; });
+  }
+  $('#regForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => $('#' + id).value.trim(), errs = [];
+    const chk = (id, ok) => { const el = $('#' + id); el.setAttribute('aria-invalid', !ok); el.parentElement.querySelector('.err').hidden = ok; if (!ok) errs.push(el); };
+    chk('rName', v('rName').length >= 2); chk('rPhone', okPhone(v('rPhone'))); chk('rCo', v('rCo').length >= 3);
+    chk('rMst', !v('rMst') || /^(\d{10}|\d{13})$/.test(v('rMst').replace(/[\s-]/g, '')));
+    if (!$('#rOk').checked) { errs.push($('#rOk')); toast('Cần đồng ý để Techhomes duyệt tài khoản'); }
+    if (errs.length) return errs[0].focus();
+    saveAcct({ name: v('rName'), phone: v('rPhone').replace(/\s/g, ''), co: v('rCo'), mst: v('rMst'), want: v('rWant'), status: 'pending', in: true });
+  });
+}
+
+function webPage(kind) { ({ home: viewHome, cat: viewCat, product: viewProduct, checkout: viewCheckout, doc: viewDoc, account: viewAccount })[kind](); }

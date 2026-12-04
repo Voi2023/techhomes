@@ -47,3 +47,8 @@ body.portal-kho .app-sidebar,body.portal-ns .app-sidebar{background:color-mix(in
 .portal-switch a.portal-ban.on{background:#DB2717}
 .portal-switch a.portal-kho.on{background:#0B7285}
 .portal-switch a.portal-ns.on{background:#6741D9}
+
+/* form sản phẩm: ô nhập trong bảng biến thể */
+#vars input{width:100%;min-width:0;padding:6px 8px;font-size:13px;border:1px solid var(--border);border-radius:7px;background:#fff}
+#vars input[readonly]{background:var(--bg);color:var(--muted)}
+#vars td{padding:6px 4px}

@@ -18,7 +18,7 @@
       <div class="row-flex"><button class="menu-btn" aria-label="Mở menu" onclick="toggleSide()"><i class="ti ti-menu-2"></i></button><h1>Khách hàng &amp; bảng giá</h1></div>
       <div class="row-flex">
         <button class="btn btn-outline btn-sm" onclick="toast('Xuất Excel danh sách khách theo bộ lọc')"><i class="ti ti-file-spreadsheet"></i> Xuất Excel</button>
-        <button class="btn btn-primary btn-sm" onclick="toast('Mở form thêm khách: số điện thoại là khoá, không trùng')"><i class="ti ti-user-plus"></i> Thêm khách</button>
+        <button class="btn btn-primary btn-sm" onclick="openAdd()"><i class="ti ti-user-plus"></i> Thêm khách</button>
       </div>
     </header>
     <main class="app-content">
@@ -114,7 +114,15 @@ const RULES = [
 ];
 const DISC = { 'Khách lẻ': {}, 'Nhà thầu': { Hafele: 5 }, 'Đại lý': { Hafele: 10, Blum: 5 } };
 
-let tab = location.hash === '#bang-gia' ? 'gia' : 'kh', grp = 'Tất cả';
+// Đăng ký nhà thầu/đại lý gửi từ web (tai-khoan.html) trên cùng trình duyệt: hiện ở Chờ duyệt, duyệt xong web hiện giá nhóm.
+const WEB = (() => { try { return JSON.parse(localStorage.getItem('th_acct')); } catch (e) { return null; } })();
+if (WEB?.status === 'pending') PENDING.unshift([WEB.name, `${WEB.co} · ${WEB.phone} · đăng ký trên web`, WEB.want, WEB.mst || '—', 'vừa xong']);
+function approve(n, g) {
+  const i = PENDING.findIndex(x => x[0] === n); PENDING.splice(i, 1);
+  if (WEB?.status === 'pending' && WEB.name === n) { try { localStorage.setItem('th_acct', JSON.stringify({ ...WEB, status: 'ok', group: g })); } catch (e) {} }
+  draw(); toast(`Đã duyệt ${n} vào nhóm ${g} · khách nhận tin, thấy giá nhóm khi đăng nhập`);
+}
+let tab = location.hash === '#bang-gia' ? 'gia' : location.hash === '#cho-duyet' ? 'duyet' : 'kh', grp = 'Tất cả';
 function setTab(t) { tab = t; history.replaceState(null, '', t === 'gia' ? '#bang-gia' : t === 'duyet' ? '#cho-duyet' : '#'); draw(); }
 function draw() {
   document.getElementById('mainTabs').innerHTML = [['kh', 'Khách hàng'], ['duyet', `Chờ duyệt (${PENDING.length})`], ['gia', 'Bảng giá nhóm']]
@@ -130,17 +138,48 @@ function draw() {
       <td><span class="badge ${GB[c.group]}">${c.group}</span></td>
       <td>${staff(c.by).name}</td>
       <td class="right"><b>${fmt(spent(c))}</b><span class="sub-muted">${c.h.filter(x => x[0].startsWith('TH')).length} đơn · ${c.h.filter(x => x[0].startsWith('BG')).length} báo giá</span></td>
-      <td>${c.h[0][1]}/2026<span class="sub-muted mono">${c.h[0][0]}</span></td>
+      <td>${c.h[0] ? `${c.h[0][1]}/2026<span class="sub-muted mono">${c.h[0][0]}</span>` : '<span class="muted">Chưa mua</span>'}</td>
       <td>${c.pay}${c.credit ? '<span class="sub-muted">giả định · chờ Techhomes xác nhận</span>' : ''}</td>
     </tr>`).join('') || '<tr><td colspan="6" class="empty-state">Không có khách phù hợp</td></tr>';
 
   document.getElementById('pending').innerHTML = PENDING.map(([n, co, g, mst, t]) => `<tr>
     <td><b>${n}</b><span class="sub-muted">${co}</span></td><td><span class="badge ${GB[g]}">${g}</span></td><td class="mono">${mst}</td><td>${t}</td>
-    <td class="right"><div class="row-flex" style="justify-content:flex-end"><button class="btn btn-outline btn-sm" onclick="toast('Từ chối ${n} · gửi tin báo lý do')">Từ chối</button><button class="btn btn-primary btn-sm" onclick="toast('Duyệt ${n} vào nhóm ${g} · khách nhận tin, thấy giá nhóm khi đăng nhập')">Duyệt</button></div></td></tr>`).join('');
+    <td class="right"><div class="row-flex" style="justify-content:flex-end"><button class="btn btn-outline btn-sm" onclick="toast('Từ chối ${n} · gửi tin báo lý do')">Từ chối</button><button class="btn btn-primary btn-sm" onclick="approve('${n}','${g}')">Duyệt</button></div></td></tr>`).join('');
 
   document.getElementById('rules').innerHTML = RULES.map(([g, s, m, d, st]) => `<tr>
     <td><span class="badge ${GB[g]}">${g}</span></td><td>${s}</td><td><b>${m}</b></td><td>${d}</td>
     <td><span class="badge ${st === 'Đang áp dụng' ? 'green' : 'amber'}">${st}</span>${g !== 'Khách lẻ' ? '<span class="sub-muted">Mức giả định</span>' : ''}</td></tr>`).join('');
+}
+/* Thêm khách: số điện thoại là khoá, không trùng. SĐT mẫu đang che giữa (0919 ••• 207) nên so 4 số đầu + 3 số cuối. */
+const digits = s => s.replace(/[^\d]/g, '');
+const samePhone = (a, b) => { const x = digits(a), y = digits(b); return y.length >= 7 && x.slice(0, 4) === y.slice(0, 4) && x.slice(-3) === y.slice(-3); };
+function openAdd() {
+  openModal('dlg', `<h3>Thêm khách hàng</h3><p class="sub">Mỗi số điện thoại là một khách. Khách có mã số thuế được lưu để xuất hoá đơn và khớp sang MISA.</p>
+    <div class="grid-2" style="gap:0 12px">
+      <div class="field"><label for="cPhone">Số điện thoại</label><input id="cPhone" inputmode="tel" oninput="chkPhone()"><span class="sub-err" id="ePhone" hidden></span></div>
+      <div class="field"><label for="cName">Tên khách / công ty</label><input id="cName"><span class="sub-err" hidden>Nhập tên khách.</span></div>
+      <div class="field"><label for="cGroup">Nhóm</label><select id="cGroup">${Object.keys(GB).map(g => `<option>${g}</option>`).join('')}</select></div>
+      <div class="field"><label for="cBy">Nhân viên phụ trách</label><select id="cBy">${STAFF.filter(x => /Bán hàng|Quản lý/.test(x.role)).map(x => `<option value="${x.id}">${x.name} · ${storeName(x.store)}</option>`).join('')}</select></div>
+      <div class="field"><label for="cMst">Mã số thuế (nếu có)</label><input id="cMst" inputmode="numeric"><span class="sub-err" hidden>Mã số thuế gồm 10 hoặc 13 chữ số.</span></div>
+      <div class="field"><label for="cAddr">Địa chỉ xuất hoá đơn</label><input id="cAddr"></div>
+    </div>
+    <div class="field"><label for="cNote">Ghi chú</label><input id="cNote" placeholder="Vd. kiến trúc sư, hay đặt bộ bếp trọn gói"></div>
+    <p class="muted" style="font-size:12.5px;margin-top:-6px">Nhóm Nhà thầu, Đại lý thấy giá nhóm khi đăng nhập web. Đổi nhóm ghi vào nhật ký thao tác.</p>
+    <div class="actions"><button class="btn btn-outline" onclick="closeModal('dlg')">Huỷ</button><button class="btn btn-primary" onclick="saveAdd()">Thêm khách</button></div>`);
+}
+function chkPhone() {
+  const v = document.getElementById('cPhone').value, e = document.getElementById('ePhone'), d = digits(v);
+  const dup = d.length >= 10 ? CUSTOMERS.findIndex(c => samePhone(c.phone, v)) : -1;
+  e.innerHTML = d && !/^0\d{9,10}$/.test(d) ? 'Số điện thoại 10 số (máy bàn 11 số), bắt đầu bằng 0.' : dup >= 0 ? `Số này đã là khách <b>${CUSTOMERS[dup].name}</b>. <a href="#" style="text-decoration:underline" onclick="event.preventDefault();openCus(${dup})">Mở hồ sơ</a>` : '';
+  e.hidden = !e.innerHTML; return d && !e.innerHTML;
+}
+function saveAdd() {
+  const g = id => document.getElementById(id), nameOk = g('cName').value.trim().length >= 2, mst = digits(g('cMst').value), mstOk = !mst || /^(\d{10}|\d{13})$/.test(mst);
+  g('cName').nextElementSibling.hidden = nameOk; g('cMst').nextElementSibling.hidden = mstOk;
+  const phOk = chkPhone(); if (!digits(g('cPhone').value)) { g('ePhone').textContent = 'Nhập số điện thoại.'; g('ePhone').hidden = false; }
+  if (!phOk || !nameOk || !mstOk) return;
+  CUSTOMERS.unshift({ name: g('cName').value.trim(), phone: g('cPhone').value.trim(), group: g('cGroup').value, mst: mst || undefined, by: g('cBy').value, pay: 'Trả ngay', note: g('cNote').value.trim(), h: [] });
+  closeModal('dlg'); tab = 'kh'; grp = 'Tất cả'; draw(); toast(`Đã thêm ${CUSTOMERS[0].name} · nhóm ${CUSTOMERS[0].group}${mst ? ' · sẽ khớp khách MISA theo MST' : ''}`);
 }
 function drawCheck() {
   const p = PRODUCTS[+document.getElementById('pp').value];

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../gate.js"></script>
+<title>Quản trị — Đăng nhập (prototype)</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/techhomes.css">
+<link rel="stylesheet" href="assets/admin.css">
+<script src="assets/proto.js"></script>
+<style>
+  .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+  .login-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:28px}
+  .login-card img{height:34px;margin-bottom:18px}
+  .login-card h1{font-size:20px;margin:0 0 4px}
+  .login-card .sub{color:var(--muted);font-size:13.3px;margin:0 0 20px}
+  .login-card .btn-primary{width:100%}
+  .err{color:var(--danger);font-size:12.5px;margin-top:4px;display:block}
+  .otp{letter-spacing:.5em;font-size:20px;text-align:center}
+  .demo{margin-top:18px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--border);padding-top:12px}
+</style>
+</head>
+<body class="admin">
+<main class="login">
+  <div class="login-card">
+    <img src="assets/logo.svg" alt="Techhomes">
+    <form id="step1" novalidate>
+      <h1>Đăng nhập quản trị</h1>
+      <p class="sub">Dành cho nhân viên bán hàng, kho, kế toán, quản lý. Thợ lắp đặt dùng trang nhân viên bằng số điện thoại + PIN.</p>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+      <div class="field"><label for="pass">Mật khẩu</label><input id="pass" type="password" autocomplete="current-password"><span class="err" id="e1" role="alert" hidden></span></div>
+      <button class="btn btn-primary">Tiếp tục</button>
+    </form>
+    <form id="step2" novalidate hidden>
+      <h1>Xác thực 2 lớp</h1>
+      <p class="sub" id="who"></p>
+      <div class="field"><label for="code">Mã 6 số</label><input id="code" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><span class="err" id="e2" role="alert" hidden></span></div>
+      <button class="btn btn-primary">Đăng nhập</button>
+      <p class="sub" style="margin-top:12px"><button type="button" class="btn btn-outline btn-sm" id="back">Quay lại</button></p>
+    </form>
+    <div class="demo"><b>Mô phỏng</b> · <span class="mono">minhthu@techhomes.vn</span> / <span class="mono">techhomes</span> · mã 2 lớp <span class="mono">135790</span><br>Tài khoản bán hàng (<span class="mono">quocbao@techhomes.vn</span>) không cần mã 2 lớp. Sai mật khẩu 5 lần: khoá 15 phút.</div>
+  </div>
+</main>
+<script>
+/* Mô phỏng. Bản thật: mật khẩu băm phía máy chủ, mã TOTP từ ứng dụng xác thực, khoá theo tài khoản + IP, ghi nhật ký thao tác. */
+const USERS = { 'minhthu@techhomes.vn': { name: 'Minh Thư', role: 'Quản lý', twofa: true }, 'quocbao@techhomes.vn': { name: 'Quốc Bảo', role: 'Bán hàng', twofa: false } };
+const PASS = 'techhomes', CODE = '135790', MAX = 5, LOCK_MIN = 15;
+const $ = id => document.getElementById(id);
+const st = (() => { try { return JSON.parse(sessionStorage.getItem('th_login') || '{}'); } catch (e) { return {}; } })();
+const save = () => { try { sessionStorage.setItem('th_login', JSON.stringify(st)); } catch (e) {} };
+const show = (el, msg) => { el.textContent = msg; el.hidden = !msg; };
+let user = null;
+$('step1').onsubmit = e => {
+  e.preventDefault();
+  if (st.until > Date.now()) return show($('e1'), `Đăng nhập sai ${MAX} lần. Thử lại sau ${Math.ceil((st.until - Date.now()) / 60000)} phút hoặc nhờ quản lý mở khoá.`);
+  const u = USERS[$('email').value.trim().toLowerCase()];
+  if (!u || $('pass').value !== PASS) {
+    st.fails = (st.fails || 0) + 1;
+    if (st.fails >= MAX) { st.until = Date.now() + LOCK_MIN * 60000; st.fails = 0; save(); return show($('e1'), `Sai ${MAX} lần liên tiếp. Tạm khoá ${LOCK_MIN} phút.`); }
+    save(); return show($('e1'), `Email hoặc mật khẩu chưa đúng. Còn ${MAX - st.fails} lần thử.`);
+  }
+  st.fails = 0; save(); user = u; show($('e1'), '');
+  if (!u.twofa) return enter();
+  $('step1').hidden = true; $('step2').hidden = false; $('who').textContent = `${u.name} · ${u.role}. Mở ứng dụng xác thực trên điện thoại, nhập mã 6 số.`; $('code').focus();
+};
+$('step2').onsubmit = e => { e.preventDefault(); $('code').value === CODE ? enter() : show($('e2'), 'Mã chưa đúng hoặc đã hết hạn (mã đổi mỗi 30 giây).'); };
+$('back').onclick = () => { $('step2').hidden = true; $('step1').hidden = false; show($('e2'), ''); };
+function enter() { toast(`Xin chào ${user.name}`); setTimeout(() => location.href = 'admin-dashboard.html', 600); }
+</script>
+</body>
+</html>

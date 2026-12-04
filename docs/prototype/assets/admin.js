@@ -63,7 +63,7 @@ function renderAdmin(active) {
         <a href="${href || '#'}" class="${href === active ? 'on' : ''}" ${href ? '' : 'onclick="event.preventDefault();toast(\'Màn hình này có trong tài liệu chức năng, chưa dựng prototype\')"'}>
           <i class="ti ${ic}"></i><span>${t}</span>${n ? `<b class="n ${cls || ''}">${n}</b>` : ''}</a>`).join('')}</div>`).join('')}
     </nav>
-    <div class="app-user"><span class="avatar">${ini}</span><div class="who"><b>${who}</b><span>${role}</span></div><button title="Đăng xuất"><i class="ti ti-logout"></i></button></div>`;
+    <div class="app-user"><span class="avatar">${ini}</span><div class="who"><b>${who}</b><span>${role}</span></div><a href="admin-login.html" title="Đăng xuất" aria-label="Đăng xuất" style="color:inherit"><i class="ti ti-logout"></i></a></div>`;
   document.body.insertAdjacentHTML('beforeend', `<div class="proto-bar">${[['index.html', 'Mục lục'], ['home.html', 'Website'], ['admin-dashboard.html', 'Bán hàng'], ['admin-kho.html', 'Kho'], ['admin-ns.html', 'Nhân sự']]
     .map(([h, t]) => `<a href="${h}" class="${h === active ? 'on' : ''}">${t}</a>`).join('')}</div>`);
 }
