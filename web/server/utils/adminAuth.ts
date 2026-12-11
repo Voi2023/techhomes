@@ -75,10 +75,23 @@ export async function audit(event: H3Event, action: string, target?: string | nu
     VALUES (${who?.id ?? a?.id ?? null}, ${who?.email ?? a?.email ?? null}, ${clientIp(event)}, ${action}, ${target ?? null}, ${detail ? useDb().json(detail as never) : null})`
 }
 
-/** Cộng một lần sai; đủ MAX_FAILS thì khoá LOCK_MIN phút. */
+/** Giữ chỗ một lượt thử TRƯỚC khi kiểm mật khẩu/mã (một câu UPDATE nguyên tử): gửi song song cũng không quá MAX_FAILS lượt.
+ *  false = đang khoá hoặc đã hết lượt. */
+export async function takeAttempt(userId: number): Promise<boolean> {
+  const rows = await useDb()`UPDATE admin_users SET fails = fails + 1
+    WHERE id = ${userId} AND fails < ${MAX_FAILS} AND (locked_until IS NULL OR locked_until <= now()) RETURNING id`
+  return rows.length > 0
+}
+
+/** Lượt thử sai: đủ MAX_FAILS thì khoá LOCK_MIN phút và bỏ mọi phiên chờ 2FA của tài khoản. */
 export async function registerFail(userId: number): Promise<void> {
-  await useDb()`UPDATE admin_users SET
-      fails = CASE WHEN fails + 1 >= ${MAX_FAILS} THEN 0 ELSE fails + 1 END,
-      locked_until = CASE WHEN fails + 1 >= ${MAX_FAILS} THEN now() + ${`${LOCK_MIN} minutes`}::interval ELSE locked_until END
-    WHERE id = ${userId}`
+  const sql = useDb()
+  const locked = await sql`UPDATE admin_users SET fails = 0, locked_until = now() + ${`${LOCK_MIN} minutes`}::interval
+    WHERE id = ${userId} AND fails >= ${MAX_FAILS} RETURNING id`
+  if (locked.length) await sql`DELETE FROM admin_sessions WHERE user_id = ${userId} AND NOT verified`
+}
+
+/** Mật khẩu đúng: trả lại lượt đã giữ (số lần sai trước đó vẫn tính cho bước 2FA). */
+export async function refundAttempt(userId: number): Promise<void> {
+  await useDb()`UPDATE admin_users SET fails = greatest(fails - 1, 0) WHERE id = ${userId}`
 }

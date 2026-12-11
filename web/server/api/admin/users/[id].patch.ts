@@ -1,4 +1,4 @@
-import { hashPassword, randomPassword } from '../../../lib/crypto'
+import { hashPassword, randomPassword, sha256 } from '../../../lib/crypto'
 
 // Sửa tài khoản: tên, vai trò, nơi làm việc, khoá (nghỉ việc), mở khoá đăng nhập sai, đặt lại 2FA / mật khẩu.
 // Đổi vai trò, khoá, đặt lại → đăng xuất người đó ngay.
@@ -14,10 +14,6 @@ export default defineEventHandler(async event => {
   const self = id === me.id
   if (self && (b.disabled || (b.role && b.role !== u.role))) throw createError({ statusCode: 400, statusMessage: 'Không tự khoá hoặc tự đổi vai trò của chính mình.' })
   const losingOwner = u.role === 'owner' && ((b.role && b.role !== 'owner') || b.disabled)
-  if (losingOwner) {
-    const [row] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM admin_users WHERE role = 'owner' AND disabled_at IS NULL AND id <> ${id}`
-    if (!row?.n) throw createError({ statusCode: 400, statusMessage: 'Phải còn ít nhất một tài khoản Chủ đang dùng.' })
-  }
 
   const password = b.resetPassword ? randomPassword() : undefined
   const set: Record<string, unknown> = {}
@@ -30,9 +26,17 @@ export default defineEventHandler(async event => {
   if (password) set.password_hash = await hashPassword(password)
   if (!Object.keys(set).length) return { ok: true }
 
-  await sql`UPDATE admin_users SET ${sql(set)} WHERE id = ${id}`
   const kick = (b.role && b.role !== u.role) || b.disabled || b.reset2fa || b.resetPassword || (b.stores !== undefined)
-  if (kick && !self) await sql`DELETE FROM admin_sessions WHERE user_id = ${id}`
+  const mine = sha256(getCookie(event, ADMIN_COOKIE) ?? '')
+  await sql.begin(async tx => {
+    if (losingOwner) {
+      // Khoá các dòng Chủ: hai người cùng hạ/khoá Chủ của nhau thì người sau chờ và thấy kết quả của người trước.
+      const owners = await tx<{ id: number }[]>`SELECT id FROM admin_users WHERE role = 'owner' AND disabled_at IS NULL FOR UPDATE`
+      if (!owners.some(o => o.id !== id)) throw createError({ statusCode: 400, statusMessage: 'Phải còn ít nhất một tài khoản Chủ đang dùng.' })
+    }
+    await tx`UPDATE admin_users SET ${tx(set)} WHERE id = ${id}`
+    if (kick) await tx`DELETE FROM admin_sessions WHERE user_id = ${id} ${self ? tx`AND token_hash <> ${mine}` : tx``}`
+  })
   const { name, role, stores, disabled, disabledNote, unlock, reset2fa, resetPassword } = b
   await audit(event, 'user.update', u.email, {
     ...(name !== undefined && name !== u.name ? { name: [u.name, name] } : {}),
