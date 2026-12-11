@@ -1,0 +1,25 @@
+{
+  "name": "techhomes-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "node .output/server/index.mjs",
+    "postinstall": "nuxt prepare",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d",
+    "db:migrate": "node server/db/migrate.mjs",
+    "db:seed": "node server/db/seed.mjs",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "nuxt": "^4.7.1",
+    "postgres": "^3.4.11",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.4.1"
+  }
+}

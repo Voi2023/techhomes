@@ -1,0 +1,10 @@
+# Chỉ dùng trên máy dev. Server thật: docs/specs/05-cau-hinh-vps.html
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: techhomes
+      POSTGRES_USER: techhomes
+      POSTGRES_PASSWORD: techhomes
+    ports: ["5433:5432"]
+    volumes: ["./.data/pg:/var/lib/postgresql/data"]

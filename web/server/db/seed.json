@@ -1,0 +1,928 @@
+{
+ "categories": [
+  {
+   "slug": "thiet-bi-bep",
+   "name": "Thiết bị bếp",
+   "note": "Lò, bếp, hút mùi, máy rửa chén",
+   "image": "/img/web/bep.jpg",
+   "image_fit": false,
+   "sort": 0
+  },
+  {
+   "slug": "phu-kien-tu-bep",
+   "name": "Phụ kiện tủ bếp",
+   "note": "Ray, tay nâng, giá bát, chia ngăn",
+   "image": "/img/web/go.jpg",
+   "image_fit": false,
+   "sort": 1
+  },
+  {
+   "slug": "chau-voi",
+   "name": "Chậu, vòi & vệ sinh",
+   "note": "Chậu rửa, vòi, sen, bồn cầu",
+   "image": "/img/web/boxa1.jpg",
+   "image_fit": true,
+   "sort": 2
+  },
+  {
+   "slug": "cua-khoa",
+   "name": "Cửa & khóa",
+   "note": "Khóa điện tử, bản lề, cửa trượt",
+   "image": "/img/web/khoa1.jpg",
+   "image_fit": true,
+   "sort": 3
+  }
+ ],
+ "products": [
+  {
+   "slug": "hafele-538-01-111",
+   "code": "538.01.111",
+   "name": "Lò vi sóng âm tủ Häfele HM-B38C",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Lò nướng & vi sóng",
+   "model": "HM-B38C",
+   "price": 10690000,
+   "old_price": 15990000,
+   "is_new": false,
+   "images": [
+    "/img/web/lovisong1.jpg",
+    "/img/web/lovisong2.jpg",
+    "/img/web/lovisong3.jpg"
+   ],
+   "specs": [
+    [
+     "Dung tích",
+     "32 lít"
+    ],
+    [
+     "Công suất vi sóng",
+     "1000 W"
+    ],
+    [
+     "Công suất nướng",
+     "1100 W"
+    ],
+    [
+     "Điều khiển",
+     "Cảm ứng"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-9458103",
+   "code": "9458103",
+   "name": "Bộ đẩy điện SERVO-DRIVE cho 3 ngăn kéo",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Hệ điện SERVO-DRIVE",
+   "model": "Servo-Drive",
+   "price": 6490000,
+   "old_price": null,
+   "is_new": false,
+   "images": [
+    "/img/web/servo1.jpg",
+    "/img/web/servo2.jpg",
+    "/img/web/servo3.jpg",
+    "/img/web/servo4.jpg"
+   ],
+   "specs": [
+    [
+     "Dùng cho",
+     "3 ngăn kéo"
+    ],
+    [
+     "Mở",
+     "Chạm nhẹ là mở"
+    ],
+    [
+     "Đóng",
+     "Đóng êm BLUMOTION"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-912-20-697",
+   "code": "912.20.697",
+   "name": "Khóa điện tử 3D Face ID PP9100",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Khóa Face ID",
+   "model": "PP9100",
+   "price": 12900000,
+   "old_price": null,
+   "is_new": true,
+   "images": [
+    "/img/web/khoa1.jpg"
+   ],
+   "specs": [
+    [
+     "Mở khóa",
+     "Khuôn mặt 3D, vân tay, mã số"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-4497947",
+   "code": "4497947",
+   "name": "Khay chia muỗng đũa AMBIA-LINE",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Chia ngăn kéo",
+   "model": "ZC7S500BS3",
+   "price": 890000,
+   "old_price": null,
+   "is_new": false,
+   "images": [
+    "/img/web/khay1.jpg"
+   ],
+   "specs": [
+    [
+     "Mã đặt hàng",
+     "ZC7S500BS3"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-567-25-925",
+   "code": "567.25.925",
+   "name": "Bộ xả chậu 2 hộc có xả tràn",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Chậu & vòi rửa",
+   "model": "",
+   "price": 1150000,
+   "old_price": null,
+   "is_new": false,
+   "images": [
+    "/img/web/boxa1.jpg"
+   ],
+   "specs": [
+    [
+     "Dùng cho",
+     "Chậu rửa 2 hộc"
+    ],
+    [
+     "Kèm theo",
+     "Ống xả tràn"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-533-09-989",
+   "code": "533.09.989",
+   "name": "Bếp từ 2 vùng nấu HC-I7326B",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Bếp từ",
+   "model": "",
+   "price": 18472999,
+   "old_price": 26389999,
+   "is_new": false,
+   "images": [
+    "/img/p/5.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Bếp từ"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-536-61-857",
+   "code": "536.61.857",
+   "name": "Bếp từ 2 vùng nấu HC-I73242B",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Bếp từ",
+   "model": "",
+   "price": 13852999,
+   "old_price": 19789999,
+   "is_new": false,
+   "images": [
+    "/img/p/11.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Bếp từ"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-535-29-700",
+   "code": "535.29.700",
+   "name": "Máy rửa chén độc lập Free-standing",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Máy rửa chén",
+   "model": "",
+   "price": 21273000,
+   "old_price": 30390000,
+   "is_new": false,
+   "images": [
+    "/img/p/4.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Máy rửa chén"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-538-21-310",
+   "code": "538.21.310",
+   "name": "Máy rửa chén độc lập HDW-F60EB",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Máy rửa chén",
+   "model": "",
+   "price": 17374000,
+   "old_price": 24820000,
+   "is_new": true,
+   "images": [
+    "/img/p/6.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Máy rửa chén"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-533-89-021",
+   "code": "533.89.021",
+   "name": "Máy hút mùi HH-SG70A",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Máy hút mùi",
+   "model": "",
+   "price": 8322999,
+   "old_price": 11889999,
+   "is_new": false,
+   "images": [
+    "/img/p/21.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Máy hút mùi"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-539-81-073",
+   "code": "539.81.073",
+   "name": "Máy hút mùi HH-TG60E",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Máy hút mùi",
+   "model": "",
+   "price": 6687800,
+   "old_price": 9554000,
+   "is_new": false,
+   "images": [
+    "/img/p/26.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Máy hút mùi"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-570-30-800",
+   "code": "570.30.800",
+   "name": "Chậu đá đơn HS-GS7545",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Chậu & vòi rửa",
+   "model": "",
+   "price": 10241770,
+   "old_price": 14631100,
+   "is_new": false,
+   "images": [
+    "/img/p/17.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Chậu & vòi rửa"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-570-82-230",
+   "code": "570.82.230",
+   "name": "Vòi bếp Hydros HT-C456",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Chậu & vòi rửa",
+   "model": "",
+   "price": 11257329,
+   "old_price": 16081899,
+   "is_new": false,
+   "images": [
+    "/img/p/61.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Chậu & vòi rửa"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-577-55-200",
+   "code": "577.55.200",
+   "name": "Vòi bếp HT21-CH1P254",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Chậu & vòi rửa",
+   "model": "",
+   "price": 2864889,
+   "old_price": 4092699,
+   "is_new": false,
+   "images": [
+    "/img/p/63.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Chậu & vòi rửa"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-577-95-700",
+   "code": "577.95.700",
+   "name": "Máy lọc nước HWP-UNT400D",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Máy lọc nước",
+   "model": "",
+   "price": 9731260,
+   "old_price": 13901800,
+   "is_new": false,
+   "images": [
+    "/img/p/19.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Máy lọc nước"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-568-30-301",
+   "code": "568.30.301",
+   "name": "Tủ lạnh mini cửa kính HC-M48G",
+   "brand": "Häfele",
+   "category": "thiet-bi-bep",
+   "type": "Tủ lạnh & tủ rượu",
+   "model": "",
+   "price": 4204200,
+   "old_price": 5605600,
+   "is_new": false,
+   "images": [
+    "/img/p/38.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Tủ lạnh & tủ rượu"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-22f1809",
+   "code": "22F1809",
+   "name": "Bộ tay nâng AVENTOS HF top 22F1809",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Tay nâng AVENTOS",
+   "model": "",
+   "price": 3454920,
+   "old_price": 4935600,
+   "is_new": false,
+   "images": [
+    "/img/p/44.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Tay nâng AVENTOS"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-22l1509",
+   "code": "22L1509",
+   "name": "Bộ tay nâng AVENTOS HL top 22L1509",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Tay nâng AVENTOS",
+   "model": "",
+   "price": 3801923,
+   "old_price": 5431320,
+   "is_new": false,
+   "images": [
+    "/img/p/50.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Tay nâng AVENTOS"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-1766107",
+   "code": "1766107",
+   "name": "Tủ đồ khô SPACE TOWER LEGRABOX, xám",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Tủ đồ khô SPACE TOWER",
+   "model": "",
+   "price": 14208264,
+   "old_price": 20297520,
+   "is_new": false,
+   "images": [
+    "/img/p/9.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Tủ đồ khô SPACE TOWER"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-6400298",
+   "code": "6400298",
+   "name": "Kệ gia vị SPACE TWIN LEGRABOX 200–300mm",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Ray hộp LEGRABOX",
+   "model": "",
+   "price": 4710636,
+   "old_price": 6729480,
+   "is_new": false,
+   "images": [
+    "/img/p/35.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Ray hộp LEGRABOX"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-7841868",
+   "code": "7841868",
+   "name": "Bộ đẩy điện SERVO-DRIVE cho 3 ngăn kéo",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Hệ điện SERVO-DRIVE",
+   "model": "",
+   "price": 6990732,
+   "old_price": 9986760,
+   "is_new": false,
+   "images": [
+    "/img/p/25.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Hệ điện SERVO-DRIVE"
+    ]
+   ]
+  },
+  {
+   "slug": "blum-78zt5500t",
+   "code": "78ZT5500T",
+   "name": "Bản lề nối cánh giữa CLIP top 134°",
+   "brand": "Blum",
+   "category": "phu-kien-tu-bep",
+   "type": "Bản lề CLIP top",
+   "model": "",
+   "price": 103125,
+   "old_price": 137500,
+   "is_new": false,
+   "images": [
+    "/img/p/42.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Bản lề CLIP top"
+    ]
+   ]
+  },
+  {
+   "slug": "geze-932-10-061",
+   "code": "932.10.061",
+   "name": "Bản lề sàn TS 550NV tải 300kg",
+   "brand": "GEZE",
+   "category": "cua-khoa",
+   "type": "Bản lề sàn",
+   "model": "",
+   "price": 16927400,
+   "old_price": 24182000,
+   "is_new": false,
+   "images": [
+    "/img/p/7.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Bản lề sàn"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-932-84-046",
+   "code": "932.84.046",
+   "name": "Bản lề sàn tải 150kg",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Bản lề sàn",
+   "model": "",
+   "price": 4741800,
+   "old_price": 6774000,
+   "is_new": false,
+   "images": [
+    "/img/p/34.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Bản lề sàn"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-931-84-269",
+   "code": "931.84.269",
+   "name": "Cơ cấu đóng cửa âm",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Tay đẩy hơi",
+   "model": "",
+   "price": 4143999,
+   "old_price": 5919999,
+   "is_new": false,
+   "images": [
+    "/img/p/39.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Tay đẩy hơi"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-940-81-140",
+   "code": "940.81.140",
+   "name": "Cửa trượt đồng bộ Slido Telescopic 80kg",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Cửa trượt Slido",
+   "model": "",
+   "price": 2439500,
+   "old_price": 3485000,
+   "is_new": false,
+   "images": [
+    "/img/p/56.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Cửa trượt Slido"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-903-02-250",
+   "code": "903.02.250",
+   "name": "Tay nắm phòng tắm kính",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Phụ kiện cửa kính",
+   "model": "",
+   "price": 1168999,
+   "old_price": 1669999,
+   "is_new": false,
+   "images": [
+    "/img/p/60.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Phụ kiện cửa kính"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-935-11-022",
+   "code": "935.11.022",
+   "name": "Bộ cửa trượt tự động SL300D",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Cửa trượt Slido",
+   "model": "",
+   "price": 24882200,
+   "old_price": 35546000,
+   "is_new": true,
+   "images": [
+    "/img/p/3.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Cửa trượt Slido"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-912-20-286",
+   "code": "912.20.286",
+   "name": "Khóa điện tử PP8100 BLE, màu đen",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Khóa vân tay",
+   "model": "",
+   "price": 9400000,
+   "old_price": 14472000,
+   "is_new": false,
+   "images": [
+    "/img/p/20.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Khóa vân tay"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-912-20-582",
+   "code": "912.20.582",
+   "name": "Khóa điện tử DL6100",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Khóa thẻ từ",
+   "model": "",
+   "price": 5386500,
+   "old_price": 7695000,
+   "is_new": false,
+   "images": [
+    "/img/p/32.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Khóa thẻ từ"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-499-21-224",
+   "code": "499.21.224",
+   "name": "Khóa điện tử Horizon PP2501W",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Khóa vân tay",
+   "model": "",
+   "price": 15717100,
+   "old_price": 22453000,
+   "is_new": true,
+   "images": [
+    "/img/p/83.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Khóa vân tay"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-912-20-145",
+   "code": "912.20.145",
+   "name": "Khóa điện tử cho cửa nhôm",
+   "brand": "Häfele",
+   "category": "cua-khoa",
+   "type": "Khóa cửa nhôm",
+   "model": "",
+   "price": 6078100,
+   "old_price": 8683000,
+   "is_new": false,
+   "images": [
+    "/img/p/29.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Khóa cửa nhôm"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-504-76-010",
+   "code": "504.76.010",
+   "name": "Giá bát nâng hạ Lento",
+   "brand": "Häfele",
+   "category": "phu-kien-tu-bep",
+   "type": "Giá bát nâng hạ",
+   "model": "",
+   "price": 7198799,
+   "old_price": 10283999,
+   "is_new": false,
+   "images": [
+    "/img/p/77.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Giá bát nâng hạ"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-549-32-758",
+   "code": "549.32.758",
+   "name": "Thùng gạo âm tủ",
+   "brand": "Häfele",
+   "category": "phu-kien-tu-bep",
+   "type": "Thùng gạo",
+   "model": "",
+   "price": 3173099,
+   "old_price": 4532999,
+   "is_new": false,
+   "images": [
+    "/img/p/71.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Thùng gạo"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-595-50-804",
+   "code": "595.50.804",
+   "name": "Rổ góc Kosmo Olla",
+   "brand": "Häfele",
+   "category": "phu-kien-tu-bep",
+   "type": "Rổ góc",
+   "model": "",
+   "price": 7103600,
+   "old_price": 10148000,
+   "is_new": false,
+   "images": [
+    "/img/p/22.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Rổ góc"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-549-08-034",
+   "code": "549.08.034",
+   "name": "Giá xoong nồi inox Cappella",
+   "brand": "Häfele",
+   "category": "phu-kien-tu-bep",
+   "type": "Giá xoong nồi",
+   "model": "",
+   "price": 2486400,
+   "old_price": 3552000,
+   "is_new": false,
+   "images": [
+    "/img/p/74.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Giá xoong nồi"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-502-24-006",
+   "code": "502.24.006",
+   "name": "Thùng rác Viola 400mm 14 lít",
+   "brand": "Häfele",
+   "category": "phu-kien-tu-bep",
+   "type": "Thùng rác âm tủ",
+   "model": "",
+   "price": 965300,
+   "old_price": 1379000,
+   "is_new": false,
+   "images": [
+    "/img/p/72.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Thùng rác âm tủ"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-588-99-600",
+   "code": "588.99.600",
+   "name": "Bồn tắm độc lập Nagoya 1700",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Bồn tắm",
+   "model": "",
+   "price": 22548539,
+   "old_price": 32212199,
+   "is_new": false,
+   "images": [
+    "/img/p/99.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Bồn tắm"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-588-79-410",
+   "code": "588.79.410",
+   "name": "Bồn cầu treo tường Sapporo",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Bồn cầu",
+   "model": "",
+   "price": 5989549,
+   "old_price": 8556499,
+   "is_new": false,
+   "images": [
+    "/img/p/100.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Bồn cầu"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-589-23-155",
+   "code": "589.23.155",
+   "name": "Thanh sen kết hợp kệ Intensity",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Sen vòi",
+   "model": "",
+   "price": 5064429,
+   "old_price": 7234899,
+   "is_new": false,
+   "images": [
+    "/img/p/103.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Sen vòi"
+    ]
+   ]
+  },
+  {
+   "slug": "hafele-580-57-210",
+   "code": "580.57.210",
+   "name": "Kệ treo khăn Kyoto",
+   "brand": "Häfele",
+   "category": "chau-voi",
+   "type": "Phụ kiện phòng tắm",
+   "model": "",
+   "price": 3854270,
+   "old_price": 5506100,
+   "is_new": false,
+   "images": [
+    "/img/p/105.jpg"
+   ],
+   "specs": [
+    [
+     "Loại",
+     "Phụ kiện phòng tắm"
+    ]
+   ]
+  }
+ ]
+}
