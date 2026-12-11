@@ -12,10 +12,6 @@ const { data: opts } = await useAsyncData('admin-product-opts', () => adminFetch
 const { data: cur, error, refresh } = await useAsyncData(`admin-product-${id}`,
   () => (isNew ? Promise.resolve(null) : adminFetch<AdminProduct>(`/api/admin/products/${id}`)))
 
-/** "Bếp từ Häfele HC-I773D" → "bep-tu-hafele-hc-i773d" */
-const slugify = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120)
-
 const blank = () => ({ name: '', slug: '', code: '', brand: '', category: opts.value?.categories[0]?.slug ?? '', type: '', model: '',
   price: '', oldPrice: '', isNew: false, visible: true, specs: [] as { k: string; v: string; key: number }[] })
 const form = reactive(blank())

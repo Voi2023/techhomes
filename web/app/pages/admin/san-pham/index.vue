@@ -35,6 +35,7 @@ async function toggle(p: Row): Promise<void> {
 
 <template>
   <AdminTop title="Sản phẩm">
+    <NuxtLink v-if="can('products.write')" class="btn btn-outline btn-sm" to="/admin/san-pham/nhap"><i class="ti ti-file-spreadsheet" /> Nhập / xuất Excel</NuxtLink>
     <NuxtLink v-if="can('products.write')" class="btn btn-primary btn-sm" to="/admin/san-pham/moi"><i class="ti ti-plus" /> Thêm sản phẩm</NuxtLink>
   </AdminTop>
   <main class="app-content">
