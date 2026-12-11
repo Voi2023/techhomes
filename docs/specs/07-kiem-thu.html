@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../gate.js"></script>
+<title>Techhomes — 07 · Kiểm thử GĐ1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../prototype/assets/techhomes.css">
+<style>
+body{background:var(--bg)}
+.doc-top{background:var(--brand);color:var(--surface);position:sticky;top:0;z-index:10}
+.doc-top .in{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;height:56px;overflow-x:auto}
+.doc-top b{font-size:17px;margin-right:12px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.doc-top a{white-space:nowrap;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;display:flex;gap:6px;align-items:center}
+.doc-top a:hover{background:color-mix(in srgb,var(--surface) 14%,transparent)}
+.doc-top a.on{background:var(--accent);color:var(--accent-ink)}
+.doc{max-width:1100px;margin:22px auto 60px;padding:0 16px}
+.doc .panel{padding:28px 32px;overflow:visible}
+.guide h1{font-size:28px;margin:0 0 14px;color:var(--brand-dark);font-family:var(--font-display)}
+.guide h2{font-family:var(--font-display);margin:30px 0 4px}
+.guide ul,.guide ol{padding-left:22px;line-height:1.6;margin:6px 0}
+.guide a{color:var(--brand);font-weight:600}
+.guide blockquote{margin:12px 0;background:var(--brand-tint);border-left:4px solid var(--brand);border-radius:0 9px 9px 0;padding:10px 14px;font-size:13.6px}
+.guide code{font-family:var(--font-mono);font-size:12.4px;background:var(--gray-bg);border-radius:5px;padding:1px 6px}
+
+/* thanh tiến độ + bộ lọc, dính dưới thanh trên */
+.bar{position:sticky;top:56px;z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .meter{flex:1 1 220px;height:10px;border-radius:6px;background:var(--gray-bg);overflow:hidden;display:flex}
+.bar .meter i{display:block;height:100%}
+.bar .meter .p{background:#16a34a}.bar .meter .f{background:#dc2626}.bar .meter .s{background:#9ca3af}
+.bar .count{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .flt button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 11px;cursor:pointer}
+.bar .flt button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:10px}
+.tc{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--border)}
+.tc[data-st=pass]{border-top-color:#16a34a}.tc[data-st=fail]{border-top-color:#dc2626}.tc[data-st=skip]{border-top-color:#9ca3af}
+.tc header{display:flex;gap:8px;align-items:baseline}
+.tc .id{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--brand);white-space:nowrap}
+.tc h3{margin:0;font-size:15px;line-height:1.35}
+.tc .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.tc .meta span{background:var(--gray-bg);border-radius:6px;padding:2px 7px}
+.tc .meta code{background:none;padding:0}
+.tc h4{margin:4px 0 0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tc ul,.tc ol{font-size:13.3px;padding-left:20px;margin:2px 0;line-height:1.5}
+.tc .act{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.tc .act button{flex:1;font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 4px;cursor:pointer}
+.tc[data-st=pass] .act .b-pass{background:#16a34a;border-color:#16a34a;color:#fff}
+.tc[data-st=fail] .act .b-fail{background:#dc2626;border-color:#dc2626;color:#fff}
+.tc[data-st=skip] .act .b-skip{background:#6b7280;border-color:#6b7280;color:#fff}
+.tc textarea{font:inherit;font-size:12.8px;border:1px solid var(--border);border-radius:8px;padding:6px 8px;min-height:34px;resize:vertical}
+.sum td,.sum th{font-size:13.3px}
+.todo li{margin:3px 0}
+@media(max-width:700px){.doc .panel{padding:18px 14px}.grid{grid-template-columns:1fr}}
+@media print{.doc-top,.bar,.tc .act button{display:none}.doc .panel{box-shadow:none;border:none}.tc{break-inside:avoid}.tc textarea{border:none}}
+</style>
+</head>
+<body>
+<header class="doc-top"><div class="in"><b><img class="logo-w" src="../prototype/assets/logo.svg" alt="Techhomes" style="height:24px;width:auto">· Specs</b><a href="index.html" class=""><i class="ti ti-home"></i>Tổng quan</a><a href="01-yeu-cau.html" class=""><i class="ti ti-clipboard-list"></i>01 · Yêu cầu</a><a href="02-de-xuat.html" class=""><i class="ti ti-bulb"></i>02 · Đề xuất</a><a href="03-bao-gia.html" class=""><i class="ti ti-receipt"></i>03 · Báo giá</a><a href="04-design-system.html" class=""><i class="ti ti-palette"></i>04 · Design system</a><a href="05-cau-hinh-vps.html" class=""><i class="ti ti-server"></i>05 · Cấu hình VPS</a><a href="06-cong-nghe.html" class=""><i class="ti ti-stack-2"></i>06 · Công nghệ</a><a href="07-kiem-thu.html" class="on"><i class="ti ti-checklist"></i>07 · Kiểm thử</a><a href="../prototype/index.html"><i class="ti ti-device-desktop"></i>Prototype</a></div></header>
+<main class="doc"><article class="panel guide">
+<h1>07 — Chức năng đã làm & thẻ kiểm thử (GĐ1)</h1>
+<p>Liệt kê mọi chức năng đã code trong website thật (<code>web/</code>, Nuxt 4 + PostgreSQL). Mỗi thẻ gồm: chức năng đã làm, các bước thử, kết quả đúng.
+Người thử bấm <b>Đạt</b> / <b>Lỗi</b> / <b>Bỏ qua</b> và ghi chú. Kết quả lưu trên trình duyệt này; bấm <b>Xuất CSV</b> để gửi lại cho đội làm web.</p>
+<blockquote>
+<p><b>Môi trường thử:</b> bản UAT <code>uat.techhomes.vn</code> khi đã dựng VPS (<a href="05-cau-hinh-vps.html">05 · Cấu hình VPS</a>); hiện tại chạy máy dev theo <code>web/README.md</code>. Dữ liệu mẫu: 4 danh mục, 41 sản phẩm.</p>
+<p><b>Tài khoản thử:</b> đội web tạo và gửi riêng (mỗi vai trò một tài khoản, kèm cài ứng dụng xác thực như Google Authenticator). Không ghi mật khẩu vào tài liệu này.</p>
+<p><b>Thiết bị:</b> thử mỗi trang ở điện thoại (~390px) và máy tính (~1280px). Lỗi hiển thị chụp màn hình kèm số thẻ.</p>
+</blockquote>
+
+<div class="table-scroll"><table class="data sum">
+<thead><tr><th>Nhóm</th><th>Gồm</th><th class="right">Số thẻ</th></tr></thead>
+<tbody id="sumBody"></tbody>
+</table></div>
+
+<div class="bar" aria-label="Tiến độ kiểm thử">
+  <div class="meter" id="meter" aria-hidden="true"></div>
+  <span class="count" id="count"></span>
+  <span class="flt" id="flt">
+    <button data-f="all" class="on">Tất cả</button><button data-f="todo">Chưa thử</button><button data-f="fail">Lỗi</button>
+  </span>
+  <button class="btn btn-outline btn-sm" id="csv"><i class="ti ti-download"></i> Xuất CSV</button>
+  <button class="btn btn-outline btn-sm" id="reset"><i class="ti ti-rotate"></i> Xoá kết quả</button>
+</div>
+
+<div id="groups"></div>
+
+<h2>Chưa làm trong GĐ1 (không cần thử)</h2>
+<ul class="todo">
+  <li>Bán tại showroom, đổi trả, khuyến mãi, bảo hành, kho, đồng bộ MISA, cổng nhân sự: GĐ2–GĐ4 (trên menu quản trị đang hiện ổ khoá).</li>
+  <li>Mã VietQR thật trên trang đơn: cần số tài khoản công ty. Hiện đã có nội dung chuyển khoản và số tiền.</li>
+  <li>Đăng nhập OTP cho khách và giá theo nhóm nhà thầu/đại lý: chờ chọn nhà cung cấp SMS. Hiện đăng ký chỉ tạo yêu cầu để Techhomes gọi lại.</li>
+  <li>Tải ảnh sản phẩm trong quản trị, imgproxy (ảnh 3 cỡ, WebP); nhập Excel đang lưu link ảnh, chưa tải ảnh về máy chủ.</li>
+  <li>Tìm kiếm Meilisearch (hiện tìm trong PostgreSQL, đủ cho ~10.000 mã), trả góp online qua Payoo.</li>
+</ul>
+</article></main>
+
+<script>
+/* Mỗi thẻ: id, nhóm, tên, đường dẫn, ai thử, đã làm, bước thử, kết quả đúng. */
+const GROUPS = [
+  { k: 'W', name: 'Website khách hàng', note: 'Trang chủ, sản phẩm, giỏ, đặt hàng, đơn hàng, báo giá, khiếu nại, trang thông tin' },
+  { k: 'A', name: 'Trang quản trị', note: 'Đăng nhập 2FA, đơn, lắp đặt, yêu cầu, khiếu nại, sản phẩm, Excel, 301, tài khoản, nhật ký' },
+  { k: 'S', name: 'Bảo mật & hệ thống', note: 'Khoá đăng nhập, phân quyền, chống spam, SEO, thông báo Telegram' },
+];
+const CARDS = [
+  // ── Website khách hàng
+  { id: 'W-01', g: 'W', t: 'Trang chủ', url: '/', who: 'Khách',
+    built: ['Banner, các thương hiệu ủy quyền, khối "Gửi mặt bằng, nhận báo giá"', '4 danh mục theo không gian', 'Sản phẩm được hỏi nhiều, có tab lọc theo thương hiệu'],
+    steps: ['Mở trang chủ', 'Bấm từng danh mục, từng tab thương hiệu', 'Bấm "Gửi mặt bằng, nhận báo giá"'],
+    expect: ['Danh mục mở đúng trang', 'Thẻ sản phẩm có giá, giá cũ gạch, % giảm, "Trả góp 0% từ …/tháng" (giá ÷ 12, làm tròn lên nghìn)', 'Mở khung nhận báo giá'] },
+  { id: 'W-02', g: 'W', t: 'Danh sách sản phẩm & bộ lọc', url: '/san-pham · /danh-muc/…', who: 'Khách',
+    built: ['Lọc theo loại, thương hiệu (có số lượng), khoảng giá (dưới 4 triệu / 4–10 triệu / từ 10 triệu)', 'Sắp xếp: phổ biến, giá thấp → cao, cao → thấp, mới về'],
+    steps: ['Vào Tất cả sản phẩm, chọn lần lượt từng bộ lọc', 'Kết hợp 2 bộ lọc, đổi cách sắp xếp', 'Vào một danh mục từ menu'],
+    expect: ['Số sản phẩm và danh sách đổi đúng theo bộ lọc', 'Sắp xếp giá đúng thứ tự', 'Danh mục chỉ hiện sản phẩm của danh mục đó'] },
+  { id: 'W-03', g: 'W', t: 'Tìm kiếm & gợi ý', url: 'Ô tìm trên đầu trang', who: 'Khách',
+    built: ['Gợi ý khi gõ', 'Tìm theo mã có hoặc không có dấu chấm, tên có hoặc không dấu'],
+    steps: ['Gõ 538.01.111, rồi 53801111', 'Gõ "bep tu" (không dấu)', 'Gõ chuỗi không có (vd "xyzxyz")'],
+    expect: ['Hai cách gõ mã ra cùng sản phẩm', 'Ra các bếp từ', 'Báo không có kết quả, không lỗi trang'] },
+  { id: 'W-04', g: 'W', t: 'Chi tiết sản phẩm', url: '/san-pham/…', who: 'Khách',
+    built: ['Đường dẫn danh mục, mã hàng + nút Chép mã, model', 'Giá đã gồm VAT, giá cũ, % giảm, trả góp 0% 12 tháng', 'Phí lắp theo loại: bếp 300.000 ₫, hút mùi 400.000 ₫, rửa chén/lò 350.000 ₫, khóa 300.000 ₫, phụ kiện tủ bếp 150.000 ₫', 'Thông số, sản phẩm cùng loại, chọn số lượng, Thêm vào giỏ / Mua ngay / Nhận báo giá riêng'],
+    steps: ['Mở 1 lò vi sóng, 1 bếp từ, 1 phụ kiện tủ bếp, 1 sản phẩm không nhận lắp', 'Bấm Chép mã, dán ra chỗ khác', 'Tăng/giảm số lượng rồi Thêm vào giỏ; thử Mua ngay'],
+    expect: ['Phí lắp đúng bảng trên; sản phẩm không nhận lắp thì không hiện phí', 'Mã chép đúng', 'Giỏ cộng đúng số lượng; Mua ngay chuyển sang trang Đặt hàng'] },
+  { id: 'W-05', g: 'W', t: 'Giỏ hàng', url: 'Nút Giỏ hàng', who: 'Khách',
+    built: ['Khung giỏ hàng: đổi số lượng, xoá, tổng tiền', 'Lưu trên máy, không cần tài khoản'],
+    steps: ['Thêm 2–3 sản phẩm', 'Đổi số lượng, xoá 1 sản phẩm', 'Tải lại trang, đóng mở lại trình duyệt'],
+    expect: ['Tổng tiền tính lại đúng', 'Giỏ vẫn còn sau khi tải lại'] },
+  { id: 'W-06', g: 'W', t: 'Đặt hàng một trang', url: '/dat-hang', who: 'Khách',
+    built: ['Người nhận, khu vực giao (TP.HCM khu vực 1, khu vực 2, tỉnh khác), địa chỉ, ghi chú', 'Thanh toán: tiền mặt khi nhận hoặc chuyển khoản QR', 'Xuất hóa đơn công ty (mã số thuế 10 hoặc 13 số)', 'Chọn ngày lắp (từ ngày mai) cho sản phẩm có lắp đặt', 'Server tự tính lại giá, không tin giá từ trình duyệt'],
+    steps: ['Bấm Đặt hàng khi để trống các ô bắt buộc', 'Nhập SĐT sai (9 số, không bắt đầu bằng 0), MST 11 số', 'Không tích đồng ý dữ liệu cá nhân', 'Nhập đúng hết và đặt 1 đơn tiền mặt, 1 đơn chuyển khoản, 1 đơn có lắp đặt'],
+    expect: ['Báo lỗi tiếng Việt ngay dưới từng ô', 'Không đặt được khi chưa đồng ý', 'Đặt xong chuyển sang trang đơn, mã dạng TH + ngày + 4 số; giỏ được làm trống', 'Đơn hiện trong quản trị (A-04)'] },
+  { id: 'W-07', g: 'W', t: 'Trang đơn & tra cứu đơn', url: '/don-hang', who: 'Khách',
+    built: ['Tra bằng mã đơn + SĐT, không cần tài khoản', 'Danh sách "Đơn đã đặt trên máy này"', 'Các bước: Đã đặt → Gọi xác nhận → Đang giao → Đã nhận → Đã lắp', 'Đơn chuyển khoản: số tiền + nội dung chuyển khoản là mã đơn'],
+    steps: ['Tra đơn vừa đặt bằng mã + SĐT đúng', 'Tra với SĐT sai', 'Đổi trạng thái đơn ở quản trị rồi xem lại trang đơn'],
+    expect: ['Thấy đúng thông tin đơn', 'SĐT sai: báo không tìm thấy, không lộ thông tin', 'Bước hiện tại đổi theo quản trị'] },
+  { id: 'W-08', g: 'W', t: 'Khách tự huỷ đơn', url: 'Trang đơn → Huỷ đơn', who: 'Khách',
+    built: ['Huỷ được khi đơn đang chờ xác nhận hoặc chờ chuyển khoản; lịch lắp chuyển "Đã huỷ"', 'Đã xác nhận thì báo gọi hotline'],
+    steps: ['Huỷ 1 đơn mới đặt', 'Ở quản trị xác nhận 1 đơn khác rồi thử huỷ từ phía khách'],
+    expect: ['Đơn thứ nhất thành "Đã huỷ"', 'Đơn thứ hai không huỷ được, hiện số hotline'] },
+  { id: 'W-09', g: 'W', t: 'Đặt lịch lắp sau khi đã mua', url: 'Trang đơn → Đặt lịch lắp đặt', who: 'Khách',
+    built: ['Chọn ngày mong muốn (từ ngày mai), buổi và địa chỉ lắp cho đơn chưa có lịch'],
+    steps: ['Mở đơn có sản phẩm lắp được nhưng chưa chọn lắp', 'Gửi yêu cầu lắp; thử để trống địa chỉ'],
+    expect: ['Trống địa chỉ thì báo lỗi', 'Gửi xong hiện ở quản trị → Lịch lắp đặt, trạng thái "Chờ xếp lịch"'] },
+  { id: 'W-10', g: 'W', t: 'Nhận báo giá · Gọi lại cho tôi', url: 'Thanh dưới / trang sản phẩm', who: 'Khách',
+    built: ['Khung nhận báo giá (theo sản phẩm hoặc trọn bộ) và khung gọi lại (chọn thời điểm)', 'Gửi về quản trị → Báo giá & gọi lại, kèm tin Telegram'],
+    steps: ['Gửi báo giá từ 1 trang sản phẩm', 'Gửi yêu cầu gọi lại', 'Thử SĐT sai, không tích đồng ý'],
+    expect: ['Gửi thành công có câu xác nhận', 'Sai thì báo lỗi, không gửi', 'Yêu cầu hiện trong A-07 đúng loại, có mã sản phẩm'] },
+  { id: 'W-11', g: 'W', t: 'Đăng ký nhà thầu / đại lý', url: '/tai-khoan', who: 'Khách',
+    built: ['Họ tên, SĐT, công ty/cửa hàng, mã số thuế, loại khách', 'Tạo yêu cầu "Đăng ký đại lý" để Techhomes duyệt; khách lẻ mua không cần tài khoản'],
+    steps: ['Gửi đăng ký đúng', 'Thử MST 9 số, bỏ trống tên công ty'],
+    expect: ['Báo đã gửi; hiện ở A-07 loại đăng ký', 'Báo lỗi đúng ô'] },
+  { id: 'W-12', g: 'W', t: 'Gửi khiếu nại', url: '/khieu-nai', who: 'Khách',
+    built: ['Chọn đơn (hoặc mua tại showroom), vấn đề, nội dung ≥ 20 ký tự, đồng ý dữ liệu', 'Mở từ trang đơn thì tự điền mã đơn; server chỉ gắn đơn khi SĐT khớp', 'Hạn theo Luật BVQLNTD 2023: tiếp nhận 03 ngày làm việc, thương lượng 07 ngày làm việc'],
+    steps: ['Bấm "Gửi khiếu nại về đơn này" từ trang đơn', 'Gửi với nội dung 10 ký tự', 'Gửi đúng'],
+    expect: ['Mã đơn điền sẵn', 'Nội dung ngắn bị báo lỗi', 'Có mã KN; hiện ở A-08 với hạn xử lý'] },
+  { id: 'W-13', g: 'W', t: 'Trang chính sách, thông tin, dự án', url: '/chinh-sach/… · /trang/… · /du-an', who: 'Khách',
+    built: ['8 chính sách: kiểm hàng, đổi trả, bảo hành, vận chuyển, thanh toán, bảo vệ dữ liệu, khiếu nại, điều khoản', 'Trang: giới thiệu, cam kết, showroom & kho (Phú Nhuận, Hòa Hưng, kho Quận 9), đội ngũ, tuyển dụng, hướng dẫn mua', '3 dự án đã thi công'],
+    steps: ['Mở từng trang từ chân trang và menu bên', 'Đối chiếu địa chỉ, giờ mở cửa, hotline'],
+    expect: ['Không trang nào lỗi hoặc trống', 'Thông tin cửa hàng đúng thực tế (báo lại nếu sai)'] },
+  { id: 'W-14', g: 'W', t: 'Link cũ techhomes.vn & trang 404', url: 'Link cũ bất kỳ', who: 'Khách',
+    built: ['Link cũ có trong danh sách 301 tự chuyển sang trang mới (kể cả đuôi .html, .php)', 'Link không có: trang 404 tiếng Việt, có nút Về trang chủ và Xem sản phẩm'],
+    steps: ['Thêm 1 chuyển hướng ở A-11, mở link cũ', 'Mở /trang-khong-co'],
+    expect: ['Chuyển ngay sang trang mới; lượt dùng tăng ở A-11', 'Hiện trang 404, không trang trắng'] },
+  { id: 'W-15', g: 'W', t: 'Điện thoại & máy tính', url: 'Mọi trang', who: 'Khách',
+    built: ['Giao diện theo bản demo đã duyệt; thanh dưới trên điện thoại: Nhận báo giá, Gọi lại, Zalo, Gọi, Giỏ hàng'],
+    steps: ['Lướt toàn bộ luồng mua trên điện thoại', 'Bấm Zalo, Gọi'],
+    expect: ['Không tràn ngang, chữ không đè nhau, nút đủ lớn để bấm', 'Zalo mở đúng, Gọi mở trình gọi điện'] },
+
+  // ── Trang quản trị
+  { id: 'A-01', g: 'A', t: 'Đăng nhập + cài 2FA lần đầu', url: '/admin/dang-nhap', who: 'Mọi vai trò',
+    built: ['Email + mật khẩu, sau đó mã 6 số từ ứng dụng xác thực (bắt buộc với mọi tài khoản)', 'Lần đầu: quét mã QR để cài; nhập đủ 6 số tự gửi', 'Phiên làm việc 12 giờ; bước nhập mã có hạn 5 phút'],
+    steps: ['Đăng nhập tài khoản mới, quét QR, nhập mã', 'Đăng xuất, đăng nhập lại', 'Nhập mã cũ đã dùng, mã sai'],
+    expect: ['Vào được Tổng quan', 'Lần sau không hỏi QR nữa', 'Mã cũ/sai bị từ chối'] },
+  { id: 'A-02', g: 'A', t: 'Đổi mật khẩu · đăng xuất', url: 'Góc trái dưới', who: 'Mọi vai trò',
+    built: ['Đổi mật khẩu (tối thiểu 10 ký tự); các máy khác đang đăng nhập bị đăng xuất'],
+    steps: ['Đăng nhập trên 2 trình duyệt', 'Đổi mật khẩu ở trình duyệt 1; thử mật khẩu mới 8 ký tự', 'Tải lại trình duyệt 2'],
+    expect: ['8 ký tự bị báo lỗi', 'Trình duyệt 2 phải đăng nhập lại'] },
+  { id: 'A-03', g: 'A', t: 'Tổng quan', url: '/admin', who: 'Mọi vai trò',
+    built: ['Đơn hôm nay, đơn chờ xác nhận, lắp đặt 7 ngày tới, khiếu nại đang mở', 'Việc cần làm ngay, doanh số 7 ngày (trừ đơn huỷ), mã bán chạy 30 ngày', 'Số việc chờ hiện trên menu'],
+    steps: ['Đặt 1 đơn ở website, quay lại Tổng quan', 'Huỷ đơn đó'],
+    expect: ['Các con số tăng đúng', 'Doanh số không tính đơn huỷ'] },
+  { id: 'A-04', g: 'A', t: 'Đơn hàng: danh sách & chi tiết', url: '/admin/don-hang', who: 'Bán hàng, Quản lý, Chủ',
+    built: ['Lọc theo trạng thái, tìm theo mã đơn, tên, SĐT', 'Chi tiết: sản phẩm, phí lắp, khách trả, thông tin khách, hoá đơn, ghi chú khách, diễn biến', 'Ghi chú nội bộ'],
+    steps: ['Tìm đơn theo SĐT, theo mã', 'Mở đơn, lưu ghi chú nội bộ'],
+    expect: ['Ra đúng đơn', 'Ghi chú lưu lại, có trong nhật ký'] },
+  { id: 'A-05', g: 'A', t: 'Đơn hàng: chuyển trạng thái & huỷ', url: '/admin/don-hang/…', who: 'Bán hàng, Quản lý, Chủ',
+    built: ['Luồng: Chờ xác nhận → Đã xác nhận → Đang giao → Đã nhận; Chờ chuyển khoản → Đã thanh toán → Đang giao', 'Huỷ phải nhập lý do; lịch lắp của đơn huỷ chuyển "Đã huỷ"', 'Chỉ hiện nút cho bước hợp lệ; hai người bấm cùng lúc không đè nhau'],
+    steps: ['Đi hết luồng 1 đơn tiền mặt và 1 đơn chuyển khoản', 'Huỷ 1 đơn có lắp đặt, bỏ trống lý do rồi nhập lý do'],
+    expect: ['Trang đơn của khách đổi bước theo', 'Không có lý do thì không huỷ được', 'Lịch lắp thành "Đã huỷ"'] },
+  { id: 'A-06', g: 'A', t: 'Lịch lắp đặt', url: '/admin/lich-lap', who: 'Điều phối, Quản lý, Chủ',
+    built: ['Lọc theo trạng thái: Chờ xếp lịch, Đã xếp lịch, Đã lắp, Đã huỷ', 'Xếp lịch: ngày, buổi (Sáng 8:00–12:00 / Chiều 13:00–17:00), thợ; sửa lịch; đánh dấu Đã lắp'],
+    steps: ['Xếp lịch 1 yêu cầu, sửa lại ngày', 'Đánh dấu Đã lắp'],
+    expect: ['Trạng thái đổi đúng; trang đơn của khách hiện bước "Đã lắp"'] },
+  { id: 'A-07', g: 'A', t: 'Báo giá & gọi lại', url: '/admin/yeu-cau', who: 'Bán hàng, Quản lý, Chủ',
+    built: ['Ba loại: báo giá, gọi lại, đăng ký đại lý', 'Trạng thái: Mới, Đã liên hệ, Xong, Bỏ; ghi chú; lưu người xử lý và thời điểm'],
+    steps: ['Mở các yêu cầu từ W-10, W-11', 'Chuyển trạng thái, ghi chú'],
+    expect: ['Đủ thông tin khách, mã sản phẩm', 'Số trên menu giảm khi xử lý xong'] },
+  { id: 'A-08', g: 'A', t: 'Khiếu nại', url: '/admin/khieu-nai', who: 'Bán hàng, Điều phối, Quản lý, Chủ',
+    built: ['Trạng thái: Mới → Đã tiếp nhận → Đã giải quyết; ghi chú; người xử lý', 'Cột hạn tiếp nhận và hạn thương lượng, đánh dấu "Quá hạn"; Tổng quan đếm khiếu nại quá hạn'],
+    steps: ['Mở khiếu nại từ W-12, tiếp nhận, ghi chú, giải quyết'],
+    expect: ['Trạng thái và hạn hiện đúng; số "đang mở" giảm'] },
+  { id: 'A-09', g: 'A', t: 'Sản phẩm: danh sách, thêm, sửa, ẩn/hiện', url: '/admin/san-pham', who: 'Quản lý, Chủ (người khác chỉ xem)',
+    built: ['Tìm theo tên/mã, lọc danh mục, loại, thương hiệu, đang hiện/ẩn', 'Thêm/sửa: tên, đường dẫn, mã, thương hiệu, danh mục, loại, model, giá, giá cũ, hàng mới, thông số', 'Chặn: giá cũ ≤ giá bán, mã trùng (kể cả khác dấu chấm), đường dẫn trùng', 'Bấm nhãn để ẩn/hiện; website cập nhật ngay'],
+    steps: ['Thêm 1 sản phẩm mới, mở trên website', 'Thêm sản phẩm trùng mã 53801111', 'Sửa giá cũ nhỏ hơn giá bán', 'Ẩn sản phẩm rồi mở link của nó trên website'],
+    expect: ['Sản phẩm mới hiện trên website', 'Báo trùng mã 538.01.111', 'Báo lỗi giá', 'Sản phẩm ẩn không còn trên website'] },
+  { id: 'A-10', g: 'A', t: 'Nhập / xuất sản phẩm bằng Excel', url: '/admin/san-pham/nhap', who: 'Quản lý, Chủ',
+    built: ['Xuất toàn bộ sản phẩm ra file mẫu; sửa rồi nhập lại được', 'Cột: Mã hàng, Tên sản phẩm, Thương hiệu, Danh mục, Loại hàng, Model, Giá bán, Giá cũ, Đường dẫn, Hiện trên web, Hàng mới, Ảnh, Thông số', 'Khớp theo mã (bỏ dấu chấm). Mã có rồi: chỉ sửa ô có giá trị, ô trống giữ nguyên, "-" để xoá. Mã mới cần đủ tên, thương hiệu, danh mục, loại, giá; mặc định ẩn', 'Xem trước: mã mới / mã sửa (cũ → mới) / không đổi / lỗi kèm số dòng Excel; dòng lỗi bỏ qua, tải được danh sách lỗi', 'Tối đa 20.000 dòng, 25 MB; 10.000 dòng ghi trong vài giây; ghi nhật ký'],
+    steps: ['Bấm Xuất Excel, mở file, đổi giá 3 mã, thêm 2 dòng mã mới (1 dòng thiếu Thương hiệu), thêm 1 dòng trùng mã', 'Chọn file, đọc phần xem trước', 'Bấm Nhập, mở website kiểm tra giá'],
+    expect: ['Xem trước: 1 mã mới, 3 mã sửa, đúng 2 dòng lỗi với đúng số dòng', 'Chưa bấm Nhập thì website chưa đổi', 'Sau khi nhập giá trên website đổi; mã mới đang ẩn; nhật ký có "product.import"'] },
+  { id: 'A-11', g: 'A', t: 'Chuyển hướng 301', url: '/admin/chuyen-huong', who: 'Quản lý, Chủ',
+    built: ['Thêm/sửa/xoá link cũ → link mới, dán được cả URL đầy đủ', 'Chặn: trang chủ, file tĩnh, link nội bộ, chuyển hướng nối chuỗi; đếm lượt dùng'],
+    steps: ['Thêm https://techhomes.vn/abc.html → /san-pham', 'Thêm link mới là link cũ của dòng khác', 'Xoá 1 dòng'],
+    expect: ['Lưu thành /abc.html; mở link chuyển đúng', 'Báo lỗi chuỗi chuyển hướng', 'Xoá xong link cũ ra 404'] },
+  { id: 'A-12', g: 'A', t: 'Tài khoản & quyền', url: '/admin/tai-khoan', who: 'Chủ',
+    built: ['Tạo tài khoản: mật khẩu tạm hiện một lần', 'Đổi vai trò, nơi làm việc (2 showroom, kho), khoá khi nghỉ việc, mở khoá đăng nhập sai, đặt lại 2FA, đặt lại mật khẩu', 'Đổi vai trò/khoá/đặt lại: người đó bị đăng xuất ngay', 'Không tự khoá, không tự đổi vai trò; luôn còn ít nhất 1 Chủ'],
+    steps: ['Tạo tài khoản Bán hàng, đăng nhập ở trình duyệt khác', 'Khoá tài khoản đó', 'Thử hạ vai trò Chủ cuối cùng'],
+    expect: ['Mật khẩu chỉ hiện một lần', 'Người bị khoá bị đăng xuất ngay, không đăng nhập lại được', 'Báo "Phải còn ít nhất một tài khoản Chủ"'] },
+  { id: 'A-13', g: 'A', t: 'Nhật ký thao tác', url: '/admin/nhat-ky', who: 'Chủ, Quản lý, Kế toán',
+    built: ['Ghi mọi thao tác: đăng nhập (cả sai), sửa đơn, sản phẩm, nhập Excel, tài khoản…', 'Lọc theo từ khoá, hành động, khoảng ngày; 50 dòng/trang', 'Database chặn sửa/xoá nhật ký'],
+    steps: ['Làm vài thao tác ở các thẻ trên, mở Nhật ký', 'Lọc theo ngày hôm nay và theo email'],
+    expect: ['Thấy đủ thao tác, đúng người, đúng giờ'] },
+
+  // ── Bảo mật & hệ thống
+  { id: 'S-01', g: 'S', t: 'Khoá khi đăng nhập sai', url: '/admin/dang-nhap', who: 'Bất kỳ',
+    built: ['Sai mật khẩu hoặc mã 5 lần → khoá 15 phút; Chủ mở khoá được', 'Gửi nhiều lần cùng lúc cũng chỉ được thử tối đa 5 lần', 'Thông báo không cho biết email có tồn tại hay không'],
+    steps: ['Nhập sai mật khẩu 5 lần', 'Nhập đúng mật khẩu ngay sau đó', 'Chủ bấm Mở khoá ở A-12'],
+    expect: ['Lần thứ 6 báo khoá, có số phút chờ', 'Mở khoá xong đăng nhập lại được'] },
+  { id: 'S-02', g: 'S', t: 'Phân quyền theo vai trò', url: '/admin', who: 'Từng vai trò',
+    built: ['5 vai trò: Chủ, Quản lý showroom, Bán hàng, Điều phối lắp đặt, Kế toán (bảng quyền chờ Techhomes xác nhận)', 'Server kiểm quyền mọi thao tác; nút không có quyền bị ẩn'],
+    steps: ['Đăng nhập Bán hàng: mở /admin/tai-khoan, thử sửa sản phẩm', 'Đăng nhập Kế toán: thử đổi trạng thái đơn', 'Đăng nhập Điều phối: xếp lịch lắp'],
+    expect: ['Bán hàng: báo không có quyền, không có nút sửa sản phẩm', 'Kế toán chỉ xem được đơn', 'Điều phối xếp lịch được'] },
+  { id: 'S-03', g: 'S', t: 'Chống gửi dồn (spam)', url: 'Các form website', who: 'Khách',
+    built: ['Giới hạn mỗi phút: báo giá/gọi lại 5, khiếu nại 3, đặt hàng 5, tra đơn 20, đăng nhập quản trị 10'],
+    steps: ['Gửi khiếu nại 4 lần liên tiếp trong 1 phút'],
+    expect: ['Lần thứ 4 báo "thử lại sau", không lỗi trang'] },
+  { id: 'S-04', g: 'S', t: 'Google & trang quản trị', url: '/robots.txt · /sitemap.xml', who: 'Đội web',
+    built: ['sitemap.xml gồm sản phẩm đang hiện, danh mục, trang', 'robots.txt chặn /admin; trang quản trị gửi noindex, không lưu cache'],
+    steps: ['Mở /robots.txt, /sitemap.xml', 'Ẩn 1 sản phẩm rồi mở lại sitemap'],
+    expect: ['Có "Disallow: /admin"; sitemap không có sản phẩm ẩn'] },
+  { id: 'S-05', g: 'S', t: 'Thông báo Telegram', url: 'Nhóm Telegram bán hàng', who: 'Đội web + Techhomes',
+    built: ['Báo về nhóm khi có đơn mới, khách huỷ đơn, khách đặt lịch lắp, báo giá, gọi lại, đăng ký đại lý, khiếu nại'],
+    steps: ['Cấu hình bot và nhóm (đội web làm khi dựng UAT)', 'Lần lượt tạo đơn, huỷ đơn, gửi báo giá, gửi khiếu nại'],
+    expect: ['Mỗi việc có 1 tin, đúng loại, có SĐT và mã'] },
+];
+
+const KEY = 'techhomes-kiem-thu-v1';
+const LABEL = { pass: 'Đạt', fail: 'Lỗi', skip: 'Bỏ qua' };
+let state = {}; try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+let filter = 'all';
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+
+function card(c) {
+  const s = state[c.id] || {};
+  return `<section class="tc" data-id="${c.id}" data-st="${s.st || ''}">
+    <header><span class="id">${c.id}</span><h3>${esc(c.t)}</h3></header>
+    <div class="meta"><span><i class="ti ti-link"></i> <code>${esc(c.url)}</code></span><span><i class="ti ti-user"></i> ${esc(c.who)}</span></div>
+    <h4>Đã làm</h4><ul>${li(c.built)}</ul>
+    <h4>Bước thử</h4><ol>${li(c.steps)}</ol>
+    <h4>Kết quả đúng</h4><ul>${li(c.expect)}</ul>
+    <textarea aria-label="Ghi chú ${c.id}" placeholder="Ghi chú / mô tả lỗi…">${esc(s.note || '')}</textarea>
+    <div class="act"><button class="b-pass" data-st="pass">✓ Đạt</button><button class="b-fail" data-st="fail">✗ Lỗi</button><button class="b-skip" data-st="skip">Bỏ qua</button></div>
+  </section>`;
+}
+
+function render() {
+  document.getElementById('sumBody').innerHTML = GROUPS.map(g =>
+    `<tr><td><b>${g.k} · ${g.name}</b></td><td>${g.note}</td><td class="right">${CARDS.filter(c => c.g === g.k).length}</td></tr>`).join('')
+    + `<tr><td colspan="2"><b>Tổng</b></td><td class="right"><b>${CARDS.length}</b></td></tr>`;
+  const show = c => filter === 'all' || (filter === 'todo' ? !state[c.id]?.st : state[c.id]?.st === 'fail');
+  document.getElementById('groups').innerHTML = GROUPS.map(g => {
+    const list = CARDS.filter(c => c.g === g.k && show(c));
+    return list.length ? `<h2>${g.k} · ${g.name}</h2><div class="grid">${list.map(card).join('')}</div>` : '';
+  }).join('') || '<p class="muted" style="margin-top:20px">Không có thẻ nào ở bộ lọc này.</p>';
+  progress();
+}
+
+function progress() {
+  const n = st => CARDS.filter(c => state[c.id]?.st === st).length;
+  const p = n('pass'), f = n('fail'), s = n('skip'), t = CARDS.length;
+  document.getElementById('meter').innerHTML = `<i class="p" style="width:${p / t * 100}%"></i><i class="f" style="width:${f / t * 100}%"></i><i class="s" style="width:${s / t * 100}%"></i>`;
+  document.getElementById('count').textContent = `${p} đạt · ${f} lỗi · ${s} bỏ qua · ${t - p - f - s} chưa thử / ${t}`;
+}
+
+document.getElementById('groups').addEventListener('click', e => {
+  const b = e.target.closest('.act button'); if (!b) return;
+  const el = b.closest('.tc'), id = el.dataset.id, st = b.dataset.st;
+  const next = state[id]?.st === st ? '' : st;   // bấm lại để bỏ chọn
+  state[id] = { ...state[id], st: next, at: new Date().toISOString() };
+  el.dataset.st = next; save(); progress();
+});
+document.getElementById('groups').addEventListener('input', e => {
+  if (e.target.tagName !== 'TEXTAREA') return;
+  const id = e.target.closest('.tc').dataset.id;
+  state[id] = { ...state[id], note: e.target.value }; save();
+});
+document.getElementById('flt').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('#flt button').forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('Xoá toàn bộ kết quả và ghi chú đã lưu trên trình duyệt này?')) return;
+  state = {}; save(); render();
+});
+document.getElementById('csv').addEventListener('click', () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Mã', 'Nhóm', 'Chức năng', 'Kết quả', 'Ghi chú', 'Thời điểm']].concat(CARDS.map(c => {
+    const s = state[c.id] || {};
+    return [c.id, GROUPS.find(g => g.k === c.g).name, c.t, LABEL[s.st] || 'Chưa thử', s.note || '', s.at || ''];
+  }));
+  const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `techhomes-kiem-thu-${new Date().toISOString().slice(0, 10)}.csv` });
+  a.click(); URL.revokeObjectURL(a.href);
+});
+render();
+</script>
+</body>
+</html>
