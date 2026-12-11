@@ -11,3 +11,9 @@ export default defineCachedEventHandler(async () => {
     brands: brands.map(b => b.brand),
   }
 }, { maxAge: 300, name: 'catalog' })
+
+/** Xoá bản cache để website thấy ngay thay đổi sản phẩm từ trang quản trị. */
+export async function clearCatalogCache(): Promise<void> {
+  const cache = useStorage('cache')
+  await Promise.all((await cache.getKeys('nitro:handlers:catalog')).map(k => cache.removeItem(k)))
+}

@@ -10,7 +10,7 @@ onMounted(() => { mounted.value = true })
 
 const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
 const f = reactive({ name: '', phone: '', email: '', area: 'hcm1' as AreaKey, address: '', note: '', pay: 'cod' as PayKey,
-  inv: false, company: '', tax: '', consent: false, ins: false, insIds: [] as number[], insDate: tomorrow(), insSlot: 'Sáng 8:00 – 12:00' })
+  inv: false, company: '', tax: '', consent: false, ins: false, insIds: [] as number[], insDate: tomorrow(), insSlot: SLOTS[0] as string })
 const err = reactive<Record<string, boolean>>({})
 const formErr = ref('')
 const busy = ref(false)

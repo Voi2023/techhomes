@@ -16,7 +16,7 @@ const toggle = (id: number, on: boolean): void => { ids.value = on ? [...ids.val
     <slot />
     <div class="f2">
       <div class="field"><label for="iDate">Ngày mong muốn</label><input id="iDate" v-model="date" type="date" :min="tomorrow" :aria-invalid="dateErr"><span v-if="dateErr" class="err">Chọn từ ngày mai trở đi.</span></div>
-      <div class="field"><label for="iSlot">Buổi</label><select id="iSlot" v-model="slot"><option>Sáng 8:00 – 12:00</option><option>Chiều 13:00 – 17:00</option></select></div>
+      <div class="field"><label for="iSlot">Buổi</label><select id="iSlot" v-model="slot"><option v-for="s in SLOTS" :key="s">{{ s }}</option></select></div>
     </div>
     <p class="hint">Phí theo biểu phí lắp đặt. Điều phối gọi chốt giờ trước 1 ngày; phát sinh như khoét đá, đi ống báo giá trước khi làm.</p>
   </div>

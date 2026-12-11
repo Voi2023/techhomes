@@ -25,7 +25,7 @@ async function submit(): Promise<void> {
   try {
     await $fetch('/api/leads', {
       method: 'POST',
-      body: { kind: 'quote', name, phone: v.phone, who: 'Đăng ký ' + v.want + (co ? ' · ' + co : '') + (mst ? ' · MST ' + mst : ''), note: 'Đăng ký tài khoản nhà thầu/đại lý', consent: true },
+      body: { kind: 'register', name, phone: v.phone, who: 'Đăng ký ' + v.want + (co ? ' · ' + co : '') + (mst ? ' · MST ' + mst : ''), note: 'Đăng ký tài khoản nhà thầu/đại lý', consent: true },
     })
     sent.value = true
   } catch (e: unknown) {

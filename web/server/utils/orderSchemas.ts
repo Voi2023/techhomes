@@ -1,7 +1,6 @@
 import { z } from 'zod'
 
 const phone = z.string().transform(cleanPhone).pipe(z.string().regex(PHONE_RE, 'Cần 10 chữ số, bắt đầu bằng 0.'))
-export const SLOTS = ['Sáng 8:00 – 12:00', 'Chiều 13:00 – 17:00'] as const
 
 export const InstallInput = z.object({
   ids: z.array(z.number().int().positive()).min(1).max(50),
@@ -30,7 +29,7 @@ export const PhoneInput = z.object({ phone })
 export const LaterInstallInput = InstallInput.extend({ phone, address: z.string().trim().min(6).max(300) })
 
 export const LeadInput = z.object({
-  kind: z.enum(['quote', 'callback']),
+  kind: z.enum(['quote', 'callback', 'register']),
   name: z.string().trim().max(100).optional(),
   phone,
   who: z.string().trim().max(100).optional(),

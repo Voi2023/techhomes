@@ -24,7 +24,7 @@ async function cancel(): Promise<void> {
 }
 
 const insOpen = ref(false)
-const ins = reactive({ ids: [] as number[], date: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10), slot: 'Sáng 8:00 – 12:00', address: '' })
+const ins = reactive({ ids: [] as number[], date: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10), slot: SLOTS[0] as string, address: '' })
 const insErr = reactive({ date: false, address: false })
 function openIns(): void {
   if (!o.value) return

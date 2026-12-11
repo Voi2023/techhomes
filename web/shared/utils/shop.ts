@@ -78,6 +78,19 @@ export const ORDER_STATUS: Record<string, [cls: string, label: string]> = {
   done: ['paid', 'Đã nhận hàng'],
   cancel: ['fail', 'Đã huỷ'],
 }
+/** Màu badge quản trị theo trạng thái đơn. */
+export const ORDER_BADGE: Record<string, string> = { new: 'amber', 'bank-wait': 'amber', paid: 'blue', confirmed: 'blue', shipping: 'blue', done: 'green', cancel: 'gray' }
+/** Luồng trạng thái đơn ở quản trị: từ → được chuyển sang. Server kiểm theo bảng này. */
+export const ORDER_NEXT: Record<string, string[]> = {
+  new: ['confirmed', 'cancel'],
+  'bank-wait': ['paid', 'cancel'],
+  paid: ['shipping', 'cancel'],
+  confirmed: ['shipping', 'cancel'],
+  shipping: ['done'],
+}
+/** Buổi lắp đặt. */
+export const SLOTS = ['Sáng 8:00 – 12:00', 'Chiều 13:00 – 17:00'] as const
+export const INSTALL_BADGE: Record<string, string> = { 'Chờ xếp lịch': 'amber', 'Đã xếp lịch': 'blue', 'Đã lắp': 'green', 'Đã huỷ': 'gray' }
 export const PAY_NAME = { cod: 'Tiền mặt khi nhận', bank: 'Chuyển khoản QR' } as const
 export type PayKey = keyof typeof PAY_NAME
 
@@ -94,3 +107,6 @@ export function addWorkdays(from: Date, n: number): Date {
 
 export const dmy = (d: string | number | Date): string =>
   new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' })
+
+/** Link cũ có dấu chấm chỉ chuyển hướng khi là đuôi trang (.html, .php…); còn lại là file tĩnh, bỏ qua. */
+export const isRedirectablePath = (path: string): boolean => !path.includes('.') || /\.(html?|php|aspx?)$/i.test(path)

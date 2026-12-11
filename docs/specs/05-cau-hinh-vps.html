@@ -281,6 +281,7 @@ DB_PASSWORD=&lt;ngẫu nhiên&gt;
 MEILI_HOST=http://search:7700
 MEILI_MASTER_KEY=&lt;ngẫu nhiên 32+ ký tự&gt;
 MEILI_SEARCH_KEY=&lt;key chỉ-tìm, tạo từ master key&gt;
+NUXT_AUTH_SECRET=&lt;openssl rand -hex 32&gt;   # mã hoá secret 2FA quản trị; mất = mọi người cài lại 2FA. UAT dùng khoá khác
 IMGPROXY_KEY= / IMGPROXY_SALT=    # giống /srv/edge/.env; app dùng để ký link ảnh
 IMGPROXY_SOURCE=local:///prod      # UAT: local:///uat
 MISA_ENABLED=true

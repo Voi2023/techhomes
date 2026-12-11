@@ -39,12 +39,12 @@
       <button class="btn btn-primary">Đăng nhập</button>
       <p class="sub" style="margin-top:12px"><button type="button" class="btn btn-outline btn-sm" id="back">Quay lại</button></p>
     </form>
-    <div class="demo"><b>Mô phỏng</b> · <span class="mono">minhthu@techhomes.vn</span> / <span class="mono">techhomes</span> · mã 2 lớp <span class="mono">135790</span><br>Tài khoản bán hàng (<span class="mono">quocbao@techhomes.vn</span>) không cần mã 2 lớp. Sai mật khẩu 5 lần: khoá 15 phút.</div>
+    <div class="demo"><b>Mô phỏng</b> · <span class="mono">minhthu@techhomes.vn</span> / <span class="mono">techhomes</span> · mã 2 lớp <span class="mono">135790</span><br>Mọi tài khoản đều nhập mã 2 lớp. Sai 5 lần: khoá 15 phút.</div>
   </div>
 </main>
 <script>
 /* Mô phỏng. Bản thật: mật khẩu băm phía máy chủ, mã TOTP từ ứng dụng xác thực, khoá theo tài khoản + IP, ghi nhật ký thao tác. */
-const USERS = { 'minhthu@techhomes.vn': { name: 'Minh Thư', role: 'Quản lý', twofa: true }, 'quocbao@techhomes.vn': { name: 'Quốc Bảo', role: 'Bán hàng', twofa: false } };
+const USERS = { 'minhthu@techhomes.vn': { name: 'Minh Thư', role: 'Quản lý', twofa: true }, 'quocbao@techhomes.vn': { name: 'Quốc Bảo', role: 'Bán hàng', twofa: true } };
 const PASS = 'techhomes', CODE = '135790', MAX = 5, LOCK_MIN = 15;
 const $ = id => document.getElementById(id);
 const st = (() => { try { return JSON.parse(sessionStorage.getItem('th_login') || '{}'); } catch (e) { return {}; } })();

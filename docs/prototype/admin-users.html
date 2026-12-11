@@ -42,7 +42,7 @@
             <tbody id="rows"></tbody>
           </table></div>
         </div>
-        <div class="box-note">Thợ lắp đặt dùng <b>trang nhân viên</b> (đăng nhập bằng PIN), tạo từ Hồ sơ nhân viên ở Cổng Nhân sự. Người nghỉ việc: khoá tài khoản, không xoá. Bắt buộc 2FA với chủ, quản lý, kế toán.</div>
+        <div class="box-note">Thợ lắp đặt dùng <b>trang nhân viên</b> (đăng nhập bằng PIN), tạo từ Hồ sơ nhân viên ở Cổng Nhân sự. Người nghỉ việc: khoá tài khoản, không xoá. Bắt buộc 2FA với mọi tài khoản.</div>
       </section>
 
       <section data-tab="perm" hidden>
@@ -94,7 +94,7 @@ const ROLES = ['Chủ', 'Quản lý showroom', 'Bán hàng', 'Kho', 'Điều ph�
 // Cổng được vào theo vai trò (đề xuất): B = Bán hàng (đỏ), K = Kho, N = Nhân sự
 const PORTAL = { 'Chủ': 'BKN', 'Quản lý showroom': 'BKN', 'Bán hàng': 'B', 'Kho': 'K', 'Điều phối lắp đặt': 'BN', 'Thợ lắp đặt': '', 'Kế toán': 'BKN' };
 const PNAME = { B: 'Bán hàng', K: 'Kho', N: 'Nhân sự' };
-const P2FA = ['Chủ', 'Quản lý showroom', 'Kế toán'];
+const P2FA = ['Chủ', 'Quản lý showroom', 'Bán hàng', 'Kho', 'Điều phối lắp đặt', 'Kế toán'];   // mọi tài khoản quản trị (thợ dùng PIN)
 const SENS = ['Xem giá nhập', 'Sửa bảng giá nhóm', 'Xem lương', 'Duyệt kiểm kê', 'Kết nối MISA', 'Mở lại kỳ đã chốt'];
 const SENS_DEF = { 'Chủ': [1, 1, 1, 1, 1, 1], 'Quản lý showroom': [1, 1, 0, 1, 0, 0], 'Kế toán': [1, 0, 1, 0, 1, 1] };
 const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, '.');

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// CSS nạp dạng chuỗi qua useHead: rời layout là gỡ, không lẫn với CSS quản trị (trùng tên class).
+import webCss from '~/assets/css/web.css?inline'
+
+useHead({ style: [{ key: 'web-css', innerHTML: webCss }] })
 const route = useRoute()
 const { data: cat } = await useCatalog()
 const cart = useCart()
