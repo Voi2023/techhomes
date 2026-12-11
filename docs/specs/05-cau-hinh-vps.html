@@ -141,7 +141,7 @@ body{background:var(--bg)}
 </tr>
 <tr>
 <td>Tên miền / SSL</td>
-<td>Cloudflare (proxy bật) + Caddy tự cấp SSL</td>
+<td><code>techhomes.vn</code> (production) · <code>uat.techhomes.vn</code> (UAT). Cloudflare (proxy bật) + Caddy tự cấp SSL</td>
 </tr>
 <tr>
 <td>Cổng mở</td>
@@ -149,58 +149,34 @@ body{background:var(--bg)}
 </tr>
 </tbody>
 </table></div>
-<p><strong>Chia RAM 4GB:</strong></p>
+<p><strong>Chia RAM 4GB cho hai môi trường</strong> (giới hạn tối đa, dùng thực tế thấp hơn; UAT nhỏ vì ít người dùng):</p>
 <div class="table-scroll"><table class="data">
-<thead>
-<tr>
-<th>Dịch vụ</th>
-<th style="text-align: right;">Giới hạn RAM</th>
-</tr>
-</thead>
+<thead><tr><th>Dịch vụ</th><th style="text-align: right;">Production</th><th style="text-align: right;">UAT</th></tr></thead>
 <tbody>
-<tr>
-<td>PostgreSQL 16</td>
-<td style="text-align: right;">1,5GB</td>
-</tr>
-<tr>
-<td>Meilisearch</td>
-<td style="text-align: right;">1GB</td>
-</tr>
-<tr>
-<td>Nuxt (website + admin + API)</td>
-<td style="text-align: right;">768MB</td>
-</tr>
-<tr>
-<td>Caddy</td>
-<td style="text-align: right;">128MB</td>
-</tr>
-<tr>
-<td>Hệ điều hành + dự phòng</td>
-<td style="text-align: right;">~600MB</td>
-</tr>
+<tr><td>PostgreSQL 16</td><td style="text-align: right;">1GB</td><td style="text-align: right;">256MB</td></tr>
+<tr><td>Meilisearch</td><td style="text-align: right;">640MB</td><td style="text-align: right;">256MB</td></tr>
+<tr><td>Nuxt (website + admin + API)</td><td style="text-align: right;">640MB</td><td style="text-align: right;">384MB</td></tr>
+<tr><td>Caddy (dùng chung)</td><td style="text-align: right;" colspan="2">96MB</td></tr>
+<tr><td>imgproxy (dùng chung)</td><td style="text-align: right;" colspan="2">256MB</td></tr>
+<tr><td>Hệ điều hành + dự phòng</td><td style="text-align: right;" colspan="2">~500MB + swap 2GB</td></tr>
 </tbody>
 </table></div>
+<p>Production chậm (mùa khuyến mãi): tắt UAT bằng <code>docker compose -p th-uat stop</code>, production không bị ảnh hưởng. Cần UAT chạy liên tục với dữ liệu lớn thì nâng VPS 8GB (phát sinh chi phí, báo Techhomes trước).</p>
 <h2>3. docker-compose.yml</h2>
+<p>Hai thư mục <code>/srv/techhomes/production</code> và <code>/srv/techhomes/uat</code> dùng <strong>cùng một file</strong> dưới đây; khác nhau chỉ ở <code>.env</code>. Mỗi môi trường có database, Meilisearch, thư mục ảnh riêng, không dùng chung dữ liệu.</p>
 <pre><code class="language-yaml">services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports: [&quot;80:80&quot;, &quot;443:443&quot;]
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./data/uploads:/srv/uploads:ro
-      - caddy_data:/data
-    mem_limit: 128m
-
   app:
-    image: techhomes/web:latest            # build từ repo (Nuxt 4, Node 22)
+    image: ghcr.io/techhomes/web:${IMAGE_TAG}   # build từ repo (Nuxt 4, Node 22); UAT và production chạy cùng image
     restart: unless-stopped
     env_file: .env
     environment:
-      NODE_OPTIONS: --max-old-space-size=512
-    volumes: [&quot;./data/uploads:/app/uploads&quot;]
+      NODE_OPTIONS: --max-old-space-size=${NODE_HEAP_MB}
+    volumes: [&quot;./data/uploads:/app/uploads&quot;]   # chỉ lưu ảnh gốc; cắt cỡ do imgproxy
     depends_on: [db, search]
-    mem_limit: 768m
+    networks:
+      default: {}
+      edge: { aliases: [&quot;${COMPOSE_PROJECT_NAME}-app&quot;] }   # th-prod-app / th-uat-app cho Caddy gọi
+    mem_limit: ${APP_MEM}
 
   db:
     image: postgres:16-alpine
@@ -210,49 +186,136 @@ body{background:var(--bg)}
       POSTGRES_USER: techhomes
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     command: &gt;
-      postgres -c shared_buffers=768MB -c effective_cache_size=2GB
-               -c work_mem=8MB -c maintenance_work_mem=128MB
-               -c max_connections=40 -c random_page_cost=1.1
+      postgres -c shared_buffers=${PG_SHARED_BUFFERS} -c effective_cache_size=${PG_CACHE}
+               -c work_mem=8MB -c maintenance_work_mem=64MB
+               -c max_connections=30 -c random_page_cost=1.1
     volumes: [&quot;./data/pg:/var/lib/postgresql/data&quot;]
-    mem_limit: 1536m
+    mem_limit: ${DB_MEM}
 
   search:
     image: getmeili/meilisearch:v1.11   # ghim bản cụ thể; nâng cấp có kiểm thử
     restart: unless-stopped
     environment:
       MEILI_ENV: production
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}   # &gt;= 32 ký tự ngẫu nhiên
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}   # &gt;= 32 ký tự ngẫu nhiên, khác nhau giữa hai môi trường
       MEILI_NO_ANALYTICS: &quot;true&quot;
-      MEILI_MAX_INDEXING_MEMORY: 512Mb
+      MEILI_MAX_INDEXING_MEMORY: ${MEILI_INDEX_MEM}
       MEILI_MAX_INDEXING_THREADS: 1         # index không tranh CPU với web
     volumes: [&quot;./data/meili:/meili_data&quot;]
-    mem_limit: 1g
+    mem_limit: ${MEILI_MEM}
 
+networks:
+  edge: { external: true }   # tạo một lần: docker network create edge
+</code></pre>
+<p>Caddy và <strong>imgproxy</strong> chạy riêng ở <code>/srv/edge</code>, phục vụ cả hai môi trường:</p>
+<pre><code class="language-yaml">services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: [&quot;80:80&quot;, &quot;443:443&quot;]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [edge]
+    mem_limit: 96m
+
+  imgproxy:
+    image: ghcr.io/imgproxy/imgproxy:&lt;phiên bản&gt;   # ghim bản cụ thể khi dựng; nâng cấp có kiểm thử
+    restart: unless-stopped
+    env_file: .env                          # IMGPROXY_KEY, IMGPROXY_SALT
+    environment:
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /images
+      IMGPROXY_AUTO_WEBP: &quot;true&quot;            # trình duyệt hỗ trợ thì trả WebP
+      IMGPROXY_PRESETS: sm=rs:fit:400:0,md=rs:fit:800:0,lg=rs:fit:1600:0
+      IMGPROXY_QUALITY: &quot;80&quot;
+      IMGPROXY_WORKERS: &quot;2&quot;                 # không tranh CPU với web
+      IMGPROXY_TTL: &quot;31536000&quot;              # Cloudflare giữ 1 năm
+    volumes:
+      - /srv/techhomes/production/data/uploads:/images/prod:ro
+      - /srv/techhomes/uat/data/uploads:/images/uat:ro
+    networks: [edge]
+    mem_limit: 256m
+
+networks:
+  edge: { external: true }
 volumes:
   caddy_data:
 </code></pre>
 <h2>4. Caddyfile</h2>
 <pre><code>techhomes.vn, www.techhomes.vn {
   encode zstd gzip
-  @img path /uploads/*
-  handle @img {
-    root * /srv
-    header Cache-Control &quot;public, max-age=31536000, immutable&quot;
-    file_server
+  handle_path /img/* {                      # ảnh qua imgproxy, Cloudflare cache
+    reverse_proxy imgproxy:8080
   }
-  reverse_proxy app:3000
+  reverse_proxy th-prod-app:3000
+}
+
+uat.techhomes.vn {
+  encode zstd gzip
+  header X-Robots-Tag &quot;noindex, nofollow&quot;   # Google không lập chỉ mục UAT
+  basic_auth {                              # chỉ người Techhomes và đội dự án vào được
+    techhomes &lt;hash tạo bằng: caddy hash-password&gt;
+  }
+  handle_path /img/* {
+    reverse_proxy imgproxy:8080
+  }
+  reverse_proxy th-uat-app:3000
 }
 </code></pre>
 <h2>5. .env (không commit lên git)</h2>
-<pre><code>DATABASE_URL=postgres://techhomes:&lt;DB_PASSWORD&gt;@db:5432/techhomes
+<p>Mỗi môi trường một file, mật khẩu và key <strong>khác nhau</strong>.</p>
+<pre><code># /srv/techhomes/production/.env
+COMPOSE_PROJECT_NAME=th-prod
+APP_ENV=production
+SITE_URL=https://techhomes.vn
+IMAGE_TAG=&lt;mã commit đã duyệt trên UAT&gt;
+APP_MEM=640m
+NODE_HEAP_MB=448
+DB_MEM=1g
+PG_SHARED_BUFFERS=256MB
+PG_CACHE=768MB
+MEILI_MEM=640m
+MEILI_INDEX_MEM=384Mb
+DATABASE_URL=postgres://techhomes:&lt;DB_PASSWORD&gt;@db:5432/techhomes
 DB_PASSWORD=&lt;ngẫu nhiên&gt;
 MEILI_HOST=http://search:7700
 MEILI_MASTER_KEY=&lt;ngẫu nhiên 32+ ký tự&gt;
 MEILI_SEARCH_KEY=&lt;key chỉ-tìm, tạo từ master key&gt;
+IMGPROXY_KEY= / IMGPROXY_SALT=    # giống /srv/edge/.env; app dùng để ký link ảnh
+IMGPROXY_SOURCE=local:///prod      # UAT: local:///uat
+MISA_ENABLED=true
 MISA_APP_ID= / MISA_ACCESS_CODE=   # do MISA AMIS Kế toán cấp khi duyệt kết nối
-NOTIFY_TELEGRAM_BOT= / NOTIFY_TELEGRAM_CHAT=
+NOTIFY_TELEGRAM_BOT= / NOTIFY_TELEGRAM_CHAT=   # nhóm vận hành
 NOTIFY_EMAIL=&lt;email nhận cảnh báo của Techhomes&gt;
+
+# /srv/techhomes/uat/.env (chỉ ghi chỗ khác production)
+COMPOSE_PROJECT_NAME=th-uat
+APP_ENV=uat
+SITE_URL=https://uat.techhomes.vn
+IMAGE_TAG=&lt;mã commit mới nhất của nhánh uat&gt;
+APP_MEM=384m
+NODE_HEAP_MB=256
+DB_MEM=256m
+PG_SHARED_BUFFERS=64MB
+PG_CACHE=192MB
+MEILI_MEM=256m
+MEILI_INDEX_MEM=128Mb
+MISA_ENABLED=false                 # không gửi chứng từ thật; chứng từ vẫn vào hàng đợi để xem
+NOTIFY_TELEGRAM_CHAT=&lt;nhóm &quot;Techhomes UAT&quot;&gt;
+OTP_TEST_ONLY=true                 # SMS/email chỉ gửi tới danh sách số, email kiểm thử
+IMGPROXY_SOURCE=local:///uat
+
+# /srv/edge/.env
+IMGPROXY_KEY=&lt;hex ngẫu nhiên: openssl rand -hex 32&gt;
+IMGPROXY_SALT=&lt;hex ngẫu nhiên: openssl rand -hex 32&gt;
 </code></pre>
+<h3>Ảnh qua imgproxy</h3>
+<ul>
+<li>Chỉ lưu <strong>ảnh gốc</strong>. imgproxy cắt 3 cỡ (<code>sm</code> 400px, <code>md</code> 800px, <code>lg</code> 1600px) và đổi sang WebP <strong>lúc có người xem lần đầu</strong>; Cloudflare giữ kết quả, các lần sau không chạm VPS.</li>
+<li>Link ảnh do Nuxt <strong>ký</strong> bằng <code>IMGPROXY_KEY</code>/<code>IMGPROXY_SALT</code>, ví dụ <code>/img/&lt;chữ ký&gt;/pr:md/plain/local:///prod/products/533.09.989.jpg</code>. Link không có chữ ký đúng bị từ chối → không ai lợi dụng VPS để cắt ảnh tuỳ ý.</li>
+<li>Đổi cỡ hay chất lượng ảnh: sửa preset, không phải tạo lại hàng chục nghìn file. Ảnh gốc tải lên quá 1600px vẫn giữ, phòng khi cần cỡ lớn hơn.</li>
+<li>imgproxy chỉ đọc thư mục ảnh (<code>:ro</code>), không mở cổng ra Internet, chỉ Caddy gọi được.</li>
+</ul>
 <h2>6. Cấu hình index Meilisearch (<code>products</code>)</h2>
 <p>Áp tự động mỗi lần deploy (script <code>npm run search:setup</code>):</p>
 <pre><code class="language-json">{
@@ -310,7 +373,7 @@ CREATE INDEX products_name_trgm ON products USING gin (unaccent_immutable(name) 
 <td>VPS + kho ngoài (Cloudflare R2 / Google Drive qua <code>rclone</code>)</td>
 </tr>
 <tr>
-<td>Ảnh sản phẩm</td>
+<td>Ảnh sản phẩm (ảnh gốc; ảnh đã cắt cỡ không cần sao lưu)</td>
 <td>Hằng tuần (đồng bộ thay đổi)</td>
 <td>Bản mới nhất</td>
 <td>Kho ngoài</td>
@@ -323,12 +386,48 @@ CREATE INDEX products_name_trgm ON products USING gin (unaccent_immutable(name) 
 </tr>
 </tbody>
 </table></div>
-<p>Kiểm tra khôi phục thử <strong>mỗi quý</strong>.</p>
+<p>Chỉ sao lưu <strong>production</strong>. UAT không cần: dữ liệu UAT lấy lại từ bản sao production (mục 11). Kiểm tra khôi phục thử <strong>mỗi quý</strong>, khôi phục vào UAT để không đụng production.</p>
 <h2>10. Giám sát</h2>
 <ul>
-<li>UptimeRobot (miễn phí): kiểm tra trang chủ + <code>/api/health</code> mỗi 5 phút, báo Telegram/email.</li>
+<li>UptimeRobot (miễn phí): kiểm tra trang chủ + <code>/api/health</code> của production mỗi 5 phút, báo Telegram/email. UAT không cần giám sát.</li>
 <li><code>/api/health</code> kiểm tra DB, Meilisearch, hàng đợi gửi MISA.</li>
 <li>Docker log giới hạn 10MB × 3 file mỗi dịch vụ để không đầy ổ.</li>
+</ul>
+<h2>11. Hai môi trường: UAT và production</h2>
+<div class="table-scroll"><table class="data">
+<thead><tr><th></th><th>UAT</th><th>Production</th></tr></thead>
+<tbody>
+<tr><td>Tên miền</td><td><code>uat.techhomes.vn</code> (có mật khẩu, không cho Google lập chỉ mục)</td><td><code>techhomes.vn</code></td></tr>
+<tr><td>Nhánh git</td><td><code>uat</code></td><td><code>production</code></td></tr>
+<tr><td>Ai dùng</td><td>Techhomes kiểm thử, duyệt trước khi lên thật</td><td>Khách và nhân viên</td></tr>
+<tr><td>Dữ liệu</td><td>Bản sao production đã <strong>ẩn danh</strong>: tên, số điện thoại, email, địa chỉ khách, lương, tài khoản ngân hàng thay bằng dữ liệu giả</td><td>Dữ liệu thật</td></tr>
+<tr><td>MISA</td><td>Tắt (<code>MISA_ENABLED=false</code>); dùng môi trường thử của MISA nếu MISA cấp</td><td>Bật</td></tr>
+<tr><td>Thanh toán, SMS, email</td><td>VietQR tài khoản thử; SMS/email chỉ gửi tới danh sách kiểm thử</td><td>Thật</td></tr>
+<tr><td>Telegram</td><td>Nhóm “Techhomes UAT”</td><td>Nhóm vận hành</td></tr>
+<tr><td>Sao lưu · giám sát</td><td>Không</td><td>Có (mục 9, 10)</td></tr>
+</tbody>
+</table></div>
+<p><strong>Nhánh git</strong> (repo mã nguồn ứng dụng):</p>
+<ul>
+<li>Làm việc trên nhánh <code>feat/…</code>, <code>fix/…</code> tách từ <code>uat</code>, mở pull request vào <code>uat</code>.</li>
+<li>Merge vào <code>uat</code> → tự build image (tag = mã commit) và deploy lên <code>uat.techhomes.vn</code>.</li>
+<li>Techhomes duyệt trên UAT → pull request <code>uat</code> → <code>production</code> → deploy <code>techhomes.vn</code> bằng <strong>đúng image đã duyệt</strong>, không build lại.</li>
+<li>Sửa gấp: nhánh <code>hotfix/…</code> tách từ <code>production</code>, merge vào <code>production</code>, rồi merge <code>production</code> ngược về <code>uat</code> để hai nhánh không lệch.</li>
+<li>Khoá hai nhánh trên GitHub: không push thẳng, bắt buộc pull request; <code>production</code> cần người duyệt.</li>
+</ul>
+<p><strong>Deploy</strong> (GitHub Actions, SSH vào VPS bằng key riêng chỉ có quyền deploy):</p>
+<pre><code># push nhánh uat
+docker build → đẩy ghcr.io/techhomes/web:&lt;sha&gt;
+cd /srv/techhomes/uat &amp;&amp; IMAGE_TAG=&lt;sha&gt; → docker compose pull &amp;&amp; docker compose up -d
+
+# merge vào production (cùng &lt;sha&gt; đã chạy trên UAT)
+cd /srv/techhomes/production &amp;&amp; pg_dump trước khi đổi
+IMAGE_TAG=&lt;sha&gt; → docker compose pull &amp;&amp; docker compose up -d
+</code></pre>
+<ul>
+<li>Thay đổi cấu trúc database (migration) chạy tự động khi app khởi động; chạy trên UAT trước, production sao lưu ngay trước khi chạy.</li>
+<li>Làm mới dữ liệu UAT khi cần: script <code>db:clone-uat</code> chép production → ẩn danh → nạp vào UAT, dựng lại index Meilisearch. Không chép key MISA, mật khẩu, mã 2FA.</li>
+<li>Cloudflare: thêm bản ghi A <code>uat</code> trỏ về IP VPS, bật proxy.</li>
 </ul>
 </article></main>
 </body>

@@ -56,7 +56,8 @@ body{background:var(--bg)}
                                                     │   └─ /nv: trang nhân viên trên điện thoại (chấm công, phiếu lắp đặt, lương)
                                                     ├─ PostgreSQL 16 (dữ liệu gốc, sổ kho chỉ ghi thêm)
                                                     ├─ Meilisearch (tìm kiếm + bộ lọc)
-                                                    └─ Thư mục ảnh WebP (Cloudflare cache)
+                                                    ├─ imgproxy (cắt cỡ ảnh, đổi WebP khi xem; Cloudflare cache)
+                                                    └─ Thư mục ảnh gốc
 Đơn bán, phiếu nhập/xuất, thu tiền ─► hàng đợi ─► MISA AMIS Kế toán (API, kết quả trả về qua callback)
 Đơn mới, yêu cầu báo giá, lịch lắp đặt, lỗi MISA ─► Telegram cho đúng nhóm
 </code></pre>
@@ -65,12 +66,13 @@ body{background:var(--bg)}
 <li>Website <strong>render phía server (SSR)</strong> để Google đọc được (quan trọng khi thay web cũ techhomes.vn).</li>
 <li>Website và quản trị dùng chung một bộ giao diện riêng của Techhomes (<code>techhomes.css</code>: màu, font, nút, bảng, khung quản trị) → làm một lần, dùng cả hai phía. Xem <a href="04-design-system.html">04 · Design system</a>.</li>
 <li>Một máy chủ 4GB đủ cho cả website và các khối vận hành; theo dõi dung lượng khi dữ liệu kho, chấm công lớn dần. Chi tiết: <a href="05-cau-hinh-vps.html">05 · Cấu hình VPS</a>.</li>
+<li>Hai môi trường trên cùng máy chủ: <strong>UAT</strong> (<code>uat.techhomes.vn</code>, nhánh <code>uat</code>) để Techhomes kiểm thử, duyệt xong mới lên <strong>production</strong> (<code>techhomes.vn</code>, nhánh <code>production</code>).</li>
 </ul>
 <h2>2. Dữ liệu ~10.000 mã hàng</h2>
 <div class="table-scroll"><table class="data">
 <thead><tr><th>Vấn đề</th><th>Đề xuất</th></tr></thead>
 <tbody>
-<tr><td>Lấy dữ liệu từ web cũ</td><td>Xuất dữ liệu từ techhomes.vn hoặc file Excel Techhomes đang có → <strong>công cụ nhập</strong> tự đọc, tải ảnh về, nén <strong>WebP</strong>, báo lỗi từng dòng kèm gợi ý sửa. Web cũ có xuất được không: <em>cần Techhomes xác nhận</em>.</td></tr>
+<tr><td>Lấy dữ liệu từ web cũ</td><td>Xuất dữ liệu từ techhomes.vn hoặc file Excel Techhomes đang có → <strong>công cụ nhập</strong> tự đọc, tải ảnh gốc về (imgproxy tự cắt cỡ, đổi <strong>WebP</strong>), báo lỗi từng dòng kèm gợi ý sửa. Web cũ có xuất được không: <em>cần Techhomes xác nhận</em>.</td></tr>
 <tr><td>Mã hàng của hãng</td><td>Giữ đúng mã hãng: Hafele dạng <code>533.09.989</code>, Blum dạng <code>22F1809</code>. Gõ thiếu dấu chấm (<code>53309989</code>) vẫn tìm ra. Mã hàng là khoá khi nhập Excel → nhập lại chỉ cập nhật, không tạo trùng.</td></tr>
 <tr><td>Thương hiệu, ngành hàng nhập không đồng nhất</td><td><strong>Danh sách chuẩn</strong> (thương hiệu, ngành hàng, thuộc tính như kích thước, kiểu lắp, tính năng) + gợi ý sửa khi import.</td></tr>
 <tr><td>Giá</td><td>Mỗi mã có <strong>giá niêm yết</strong> và <strong>giá bán</strong>, % giảm tự tính. <strong>Bảng giá theo nhóm khách</strong> (lẻ / nhà thầu / đại lý) dùng khi lập báo giá và đơn. Đổi giá hàng loạt bằng Excel theo mã hàng.</td></tr>
@@ -78,7 +80,7 @@ body{background:var(--bg)}
 <tr><td>Tồn kho</td><td><strong>Không nhập tay.</strong> Tồn tính từ sổ kho theo từng kho trong 3 kho (nhập, xuất, chuyển, kiểm kê). Sổ chỉ ghi thêm, không sửa dòng cũ → luôn truy được vì sao tồn ra con số này.</td></tr>
 <tr><td>Số serial</td><td>Thiết bị có serial (bếp, máy rửa chén, khóa điện tử…) ghi serial khi xuất kho → dùng để lập phiếu bảo hành.</td></tr>
 <tr><td>Mã hàng bên MISA</td><td>Mã hàng MISA = mã hàng hãng (SKU). Gửi danh mục sang MISA theo lô lần đầu, sau đó từng mã mới. Mã chưa khớp hiện đỏ trong danh sách sản phẩm.</td></tr>
-<tr><td>Ảnh nặng</td><td>Mỗi ảnh tạo 3 cỡ (400/800/1600px), Cloudflare cache → VPS nhẹ.</td></tr>
+<tr><td>Ảnh nặng</td><td>Chỉ lưu ảnh gốc; <strong>imgproxy</strong> cắt 3 cỡ (400/800/1600px), đổi WebP lúc xem lần đầu, Cloudflare cache → mỗi cỡ VPS chỉ xử lý một lần.</td></tr>
 <tr><td>Giữ SEO cũ</td><td>Map link cũ techhomes.vn (vd <code>/tay-nang-blum</code>, <code>/bep-tu-hafele</code>) → <strong>301</strong> sang URL mới.</td></tr>
 </tbody>
 </table></div>
