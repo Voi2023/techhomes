@@ -41,7 +41,7 @@ body{background:var(--bg)}
 </style>
 </head>
 <body>
-<header class="doc-top"><div class="in"><b><img class="logo-w" src="../prototype/assets/logo.svg" alt="Techhomes" style="height:24px;width:auto">· Specs</b><a href="index.html" class=""><i class="ti ti-home"></i>Tổng quan</a><a href="01-yeu-cau.html" class=""><i class="ti ti-clipboard-list"></i>01 · Yêu cầu</a><a href="02-de-xuat.html" class="on"><i class="ti ti-bulb"></i>02 · Đề xuất</a><a href="03-bao-gia.html" class=""><i class="ti ti-receipt"></i>03 · Báo giá</a><a href="04-design-system.html" class=""><i class="ti ti-palette"></i>04 · Design system</a><a href="05-cau-hinh-vps.html" class=""><i class="ti ti-server"></i>05 · Cấu hình VPS</a><a href="../prototype/index.html"><i class="ti ti-device-desktop"></i>Prototype</a></div></header>
+<header class="doc-top"><div class="in"><b><img class="logo-w" src="../prototype/assets/logo.svg" alt="Techhomes" style="height:24px;width:auto">· Specs</b><a href="index.html" class=""><i class="ti ti-home"></i>Tổng quan</a><a href="01-yeu-cau.html" class=""><i class="ti ti-clipboard-list"></i>01 · Yêu cầu</a><a href="02-de-xuat.html" class="on"><i class="ti ti-bulb"></i>02 · Đề xuất</a><a href="03-bao-gia.html" class=""><i class="ti ti-receipt"></i>03 · Báo giá</a><a href="04-design-system.html" class=""><i class="ti ti-palette"></i>04 · Design system</a><a href="05-cau-hinh-vps.html" class=""><i class="ti ti-server"></i>05 · Cấu hình VPS</a><a href="06-cong-nghe.html" class=""><i class="ti ti-stack-2"></i>06 · Công nghệ</a><a href="../prototype/index.html"><i class="ti ti-device-desktop"></i>Prototype</a></div></header>
 <main class="doc"><article class="panel guide">
 <h1>02 — Đề xuất các việc cần làm</h1>
 <blockquote>
@@ -51,8 +51,8 @@ body{background:var(--bg)}
 <h2>1. Kiến trúc gọn</h2>
 <pre><code>Khách ─► Cloudflare (DNS + CDN + SSL, miễn phí) ─► VPS 2 vCPU / 4GB
                                                     ├─ Caddy (reverse proxy)
-                                                    ├─ Nuxt 3: website (SSR) + API
-                                                    │   └─ /admin: Bán hàng · Kho · Lắp đặt &amp; bảo hành · Nhân sự · Kế toán · Hệ thống
+                                                    ├─ Nuxt 4: website (SSR) + API
+                                                    │   └─ /admin: 3 cổng Bán hàng · Kho · Nhân sự
                                                     │   └─ /nv: trang nhân viên trên điện thoại (chấm công, phiếu lắp đặt, lương)
                                                     ├─ PostgreSQL 16 (dữ liệu gốc, sổ kho chỉ ghi thêm)
                                                     ├─ Meilisearch (tìm kiếm + bộ lọc)
@@ -61,7 +61,7 @@ body{background:var(--bg)}
 Đơn mới, yêu cầu báo giá, lịch lắp đặt, lỗi MISA ─► Telegram cho đúng nhóm
 </code></pre>
 <ul>
-<li><strong>Một codebase Nuxt 3</strong> chứa website, các cổng quản trị, trang nhân viên và API → ít công nhất, dễ bảo trì.</li>
+<li><strong>Một codebase Nuxt 4</strong> chứa website, các cổng quản trị, trang nhân viên và API → ít công nhất, dễ bảo trì.</li>
 <li>Website <strong>render phía server (SSR)</strong> để Google đọc được (quan trọng khi thay web cũ techhomes.vn).</li>
 <li>Website và quản trị dùng chung một bộ giao diện riêng của Techhomes (<code>techhomes.css</code>: màu, font, nút, bảng, khung quản trị) → làm một lần, dùng cả hai phía. Xem <a href="04-design-system.html">04 · Design system</a>.</li>
 <li>Một máy chủ 4GB đủ cho cả website và các khối vận hành; theo dõi dung lượng khi dữ liệu kho, chấm công lớn dần. Chi tiết: <a href="05-cau-hinh-vps.html">05 · Cấu hình VPS</a>.</li>
@@ -119,7 +119,7 @@ body{background:var(--bg)}
 <li><strong>Dải dịch vụ</strong>: giao hàng, lắp đặt, bảo hành chính hãng, 3 showroom.</li>
 <li>Trang <strong>ngành hàng × thương hiệu</strong> làm trang SEO (vd: <em>bản lề Blum</em>, <em>bếp từ Hafele</em>); bộ lọc có số đếm, sắp xếp, phân trang.</li>
 <li>Footer có địa chỉ 3 showroom và hotline; nút <strong>Gọi / Zalo</strong> dính màn hình.</li>
-<li>Màu đỏ và xám của logo TECHHOMES, font Be Vietnam Pro. Chỉ học phong cách; không sao chép nội dung, hình ảnh của ponagar.co.</li>
+<li>Màu, font theo Brand Kit 2.1 (đỏ #CE1126, Graphite, Montserrat + Be Vietnam Pro). Chỉ học phong cách; không sao chép nội dung, hình ảnh của ponagar.co.</li>
 <li>Xem bản click được: <a href="../prototype/home.html">prototype trang chủ</a>.</li>
 </ul>
 <h2>5. SEO</h2>

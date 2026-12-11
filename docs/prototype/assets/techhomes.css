@@ -1,16 +1,16 @@
 /* ============================================================
    Techhomes UI — bộ giao diện của Techhomes (website + quản trị).
-   Màu lấy từ logo TECHHOMES (đỏ + xám), font Be Vietnam Pro như ponagar.co.
+   Màu theo Brand Kit 2.1 (Techhomes Red, Graphite, Tile Grey), font Be Vietnam Pro.
    Không hard-code màu trong trang: luôn dùng var(). Đổi --brand là cả họ màu brand tự đổi theo.
    ============================================================ */
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap");
 
 :root{
   /* Màu gốc */
-  --brand:#DB2717;            /* đỏ Techhomes, đậm hơn đỏ logo một chút để chữ trên nền trắng đủ tương phản */
-  --brand-logo:#FE321F;       /* đỏ đúng logo — chỉ dùng cho mảng màu lớn, không dùng cho chữ nhỏ */
-  --accent:#798585;           /* xám ô vuông trong logo */
-  --ink:#282C34;              /* chữ chính, theo dòng HOME SOLUTIONS */
+  --brand:#CE1126;            /* Techhomes Red (Brand Kit 2.1), đủ tương phản cho chữ trên nền trắng */
+  --brand-logo:#CE1126;       /* đỏ logo, cùng --brand */
+  --accent:#6F7175;           /* Tile Grey, xám ô vuông trong logo */
+  --ink:#2B2B2B;              /* Graphite, chữ chính */
   --muted:#6B7378;            /* chữ phụ */
   --bg:#F7F7F5;               /* nền sáng trung tính */
   --surface:#FFFFFF;

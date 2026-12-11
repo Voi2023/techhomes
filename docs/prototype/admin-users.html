@@ -70,7 +70,7 @@
           <div class="stat-card"><div class="label">Ảnh nghiệm thu, chữ ký</div><div class="value">18,6 GB</div><div class="kpi-trend">Đã nén · ổ còn 61% trống</div></div>
         </div>
         <div class="grid-2">
-          <div class="panel"><h2><span><i class="ti ti-database"></i> 14 bản sao lưu cơ sở dữ liệu</span></h2>
+          <div class="panel"><h2><span><i class="ti ti-database"></i> Sao lưu: 7 bản hằng đêm + 4 bản hằng tuần</span></h2>
             <div class="table-scroll"><table class="data"><thead><tr><th>Ngày</th><th class="right">Dung lượng</th><th>Ngoài máy chủ</th><th></th></tr></thead><tbody id="bRows"></tbody></table></div>
           </div>
           <div class="panel"><h2><span><i class="ti ti-lock-square"></i> Lưu mã hoá</span></h2>
@@ -187,8 +187,12 @@ document.getElementById('nRows').innerHTML = NOTI.map(([g, chat, mem, kinds]) =>
   <td><div class="checks">${kinds.map(k => `<label><input type="checkbox" checked onchange="toast((this.checked ? 'Bật' : 'Tắt') + ' tin “${k}” cho nhóm ${g}')"> ${k}</label>`).join('')}</div></td>
   <td><button class="btn btn-outline btn-sm" onclick="toast('Đã gửi tin thử vào nhóm ${chat}')">Gửi tin thử</button></td></tr>`).join('');
 
-document.getElementById('bRows').innerHTML = Array.from({ length: 14 }, (_, k) => `<tr><td>${String(27 - k).padStart(2, '0')}/11/2026 02:00</td><td class="right">${(412 - k * 2.6).toFixed(1).replace('.', ',')} MB</td><td><span class="badge green">Đã có</span></td>
-  <td><button class="btn btn-outline btn-sm" onclick="toast('Tải bản sao lưu ${27 - k}/11 · chỉ chủ tải được')">Tải về</button></td></tr>`).join('');
+/* Giữ 7 bản hằng đêm + 4 bản hằng tuần (05 · Cấu hình VPS mục 9) */
+const DAY_MS = 864e5, BACKUP_LAST = new Date(2026, 10, 27);
+const BACKUP_AGO = [0, 1, 2, 3, 4, 5, 6, 12, 19, 26, 33];   // 7 bản hằng đêm, 4 bản hằng tuần (chủ nhật)
+const ddmm = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+document.getElementById('bRows').innerHTML = BACKUP_AGO.map((ago, k) => { const d = ddmm(new Date(BACKUP_LAST - ago * DAY_MS)); return `<tr><td>${d}/2026 01:30${k >= 7 ? ' · tuần' : ''}</td><td class="right">${(412 - ago * 2.6).toFixed(1).replace('.', ',')} MB</td><td><span class="badge green">Đã có</span></td>
+  <td><button class="btn btn-outline btn-sm" onclick="toast('Tải bản sao lưu ${d} · chỉ chủ tải được')">Tải về</button></td></tr>`; }).join('');
 
 document.getElementById('fRole').innerHTML += ROLES.map(r => `<option>${r}</option>`).join('');
 document.getElementById('fStore').innerHTML += STORES.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');

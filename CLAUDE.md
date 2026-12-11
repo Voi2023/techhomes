@@ -1,6 +1,6 @@
 # Techhomes
 
-Tài liệu và prototype HTML tĩnh, chưa có app/build/CI. App thật sẽ là Nuxt 3 + PostgreSQL (xem `docs/tai-lieu/index.html`).
+Tài liệu và prototype HTML tĩnh, chưa có app/build/CI. App thật sẽ là Nuxt 4 + PostgreSQL (xem `docs/tai-lieu/index.html`).
 
 - ECC bật qua plugin (`.claude/settings.json`, hook profile `standard`); rules ở `.claude/rules/ecc/` (common luôn nạp; web/typescript/vue/nuxt chỉ nạp theo đường dẫn file); skill ngôn ngữ ở `.claude/skills/`. Hướng dẫn dùng hằng ngày: README.
 - `docs/data/` là dữ liệu khách (giá đại lý, ~800MB), đã gitignore — không commit, không gửi ra ngoài.

@@ -10,9 +10,9 @@
 <style>
 /* Màu, font theo techhomes.css (đỏ Techhomes + xám logo, Be Vietnam Pro). File tự đủ, không cần CSS ngoài. */
 :root{
-  --brand:#DB2717; --brand-dark:#A81D10; --brand-tint:#FDF0EE;
-  --accent:#798585; --bg:#F7F7F5; --surface:#fff; --border:#E6E6E2; --gray-bg:#EFEFEC;
-  --ink:#282C34; --muted:#6B7378;
+  --brand:#CE1126; --brand-dark:#A50D1E; --brand-tint:#FBEAEC;
+  --accent:#6F7175; --bg:#F7F7F5; --surface:#fff; --border:#E6E6E2; --gray-bg:#EFEFEC;
+  --ink:#2B2B2B; --muted:#6B7378;
   --ok:#0a7d3c; --ok-bg:#e6f4ea; --warn:#9a6212; --warn-bg:#fbf1de; --info:#1a5fb4; --info-bg:#e8f0fb;
   --violet:#6b3fa0; --violet-bg:#f1eafa; --teal:#0b6e6e; --teal-bg:#e2f3f2; --slate:#3d5a80; --slate-bg:#e8eef5;
   --font:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
@@ -418,7 +418,7 @@ footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);font-
 
 <article class="ft" id="web-dat-hang" data-r="ql bh kt" data-p="1">
 <h3>Giỏ hàng &amp; đặt hàng</h3>
-<p class="cap">Một trang: thông tin nhận hàng, dịch vụ lắp đặt, mã giảm giá, cách thanh toán (COD hoặc chuyển khoản VietQR). Không bắt tạo tài khoản. Mẫu: <a href="../prototype/cart.html">prototype giỏ hàng</a>.</p>
+<p class="cap">Một trang: thông tin nhận hàng, dịch vụ lắp đặt, mã giảm giá, cách thanh toán (COD hoặc chuyển khoản VietQR; trả góp qua Payoo là tuỳ chọn thêm, xem <a href="../specs/03-bao-gia.html">03 · Báo giá</a> mục 3). Không bắt tạo tài khoản. Mẫu: <a href="../prototype/cart.html">prototype giỏ hàng</a>.</p>
 <ol>
   <li>Khách nhập tên, số điện thoại, địa chỉ. Chọn <strong>Giao tận nơi</strong> hoặc <strong>Nhận tại showroom</strong> (Phú Nhuận, Q.10, Thủ Đức).</li>
   <li>Món nào có lắp đặt: tích <strong>Cần lắp đặt</strong>, phí lấy theo biểu phí, chọn ngày mong muốn.</li>
@@ -490,7 +490,7 @@ footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);font-
 </ul>
 </article>
 <h2 id="quan-tri"><b>2</b>Quản trị bán hàng</h2>
-<p class="sub">Trang <code>/admin</code>. Menu chia năm cổng: <strong>Bán hàng</strong> · <strong>Kho</strong> · <strong>Lắp đặt</strong> · <strong>Nhân sự</strong> · <strong>Kế toán</strong>. Mục nào không có quyền sẽ hiện ổ khoá.</p>
+<p class="sub">Trang <code>/admin</code>. Ba cổng, mỗi cổng một màu: <strong>Bán hàng</strong> (gồm lắp đặt &amp; bảo hành, kế toán &amp; MISA, hệ thống) · <strong>Kho</strong> · <strong>Nhân sự</strong>. Mục nào không có quyền sẽ hiện ổ khoá.</p>
 
 <article class="ft" id="dang-nhap" data-r="chu ql bh kho ld kt" data-p="1">
 <h3>Đăng nhập</h3>
@@ -1546,7 +1546,7 @@ footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);font-
 <h3>Sao lưu &amp; an toàn dữ liệu</h3>
 <p class="cap">Chạy tự động, chủ chỉ cần xem đèn xanh ở <strong>Hệ thống › Sao lưu</strong>.</p>
 <ul>
-  <li>Sao lưu cơ sở dữ liệu <strong>mỗi đêm</strong>, giữ 14 bản gần nhất, có một bản lưu ngoài máy chủ.</li>
+  <li>Sao lưu cơ sở dữ liệu <strong>mỗi đêm</strong>, giữ 7 bản hằng đêm + 4 bản hằng tuần, có bản lưu ngoài máy chủ.</li>
   <li>Dữ liệu lương, mã truy cập MISA, tài khoản ngân hàng nhân viên lưu <strong>mã hoá</strong>.</li>
   <li>Ảnh nghiệm thu, chữ ký khách được nén trước khi lưu. Theo dõi dung lượng khi số phiếu lắp đặt lớn dần.</li>
   <li>Chi tiết máy chủ: xem <a href="../specs/05-cau-hinh-vps.html">05 · Cấu hình VPS</a>.</li>
@@ -1586,7 +1586,7 @@ footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);font-
 <tr><td>Lắp đặt, bảo hành</td><td>Biểu phí trên web</td><td>Lịch, phiếu có ảnh và chữ ký, bảo hành theo serial</td></tr>
 <tr><td>Kế toán</td><td>—</td><td>Đẩy chứng từ sang MISA AMIS Kế toán</td></tr>
 <tr><td>Link cũ</td><td>Dạng <code>techhomes.vn/tay-nang-blum</code></td><td>Chuyển hướng 301 sang trang mới, giữ thứ hạng Google</td></tr>
-<tr><td>Nền tảng</td><td>Web tự viết, giao diện từ 2019</td><td>Một ứng dụng Nuxt 3 + PostgreSQL: website, <code>/admin</code> năm cổng và trang nhân viên cho điện thoại</td></tr>
+<tr><td>Nền tảng</td><td>Web tự viết, giao diện từ 2019</td><td>Một ứng dụng Nuxt 4 + PostgreSQL: website, <code>/admin</code> ba cổng và trang nhân viên cho điện thoại</td></tr>
 </tbody></table></div>
 <ul>
   <li>Sổ kho thiết kế theo kiểu <strong>chỉ ghi thêm</strong>: mỗi lần nhập, xuất là một dòng mới, không sửa dòng cũ. Tồn là tổng các dòng. Nhờ vậy luôn truy được vì sao tồn ra con số này.</li>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../gate.js"></script>
+<title>Techhomes — 06 · Công nghệ</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../prototype/assets/techhomes.css">
+<style>
+body{background:var(--bg)}
+.doc-top{background:var(--brand);color:var(--surface);position:sticky;top:0;z-index:10}
+.doc-top .in{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;height:56px;overflow-x:auto}
+.doc-top b{font-size:17px;margin-right:12px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.doc-top b i{background:var(--accent);color:var(--accent-ink);border-radius:7px;padding:4px}
+.doc-top a{white-space:nowrap;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;display:flex;gap:6px;align-items:center}
+.doc-top a:hover{background:color-mix(in srgb,var(--surface) 14%,transparent)}
+.doc-top a.on{background:var(--accent);color:var(--accent-ink)}
+.doc{max-width:1100px;margin:22px auto 60px;padding:0 16px}
+.doc .panel{padding:28px 32px}
+.guide{max-width:none}
+.guide h1{font-size:28px;margin:0 0 14px;color:var(--brand-dark);font-family:var(--font-display)}
+.guide h2{font-family:var(--font-display)}
+.guide h2:first-of-type{margin-top:18px}
+.guide ul,.guide ol{padding-left:22px;line-height:1.65}
+.guide li{margin:3px 0}
+.guide blockquote{margin:12px 0;background:var(--brand-tint);border-left:4px solid var(--brand);border-radius:0 9px 9px 0;padding:10px 14px;font-size:13.6px}
+.guide blockquote p{margin:4px 0}
+.guide table{margin:10px 0 16px}
+.guide table td,.guide table th{vertical-align:top}
+.guide table tr td:not(:first-child){font-variant-numeric:tabular-nums}
+.guide pre{background:var(--ink);color:var(--gray-bg);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:12.4px;line-height:1.5}
+.guide code{font-family:var(--font-mono);font-size:12.4px}
+.guide :not(pre)>code{background:var(--gray-bg);border-radius:5px;padding:1px 6px}
+.guide a{color:var(--brand);font-weight:600}
+.guide hr{border:none;border-top:1px solid var(--border);margin:20px 0}
+.guide tr.sum td{background:var(--brand-tint);font-weight:800}
+.guide tr.grp td{background:var(--bg)}
+@media(max-width:700px){.doc .panel{padding:18px 16px}}
+@media print{.doc-top{display:none}.doc .panel{box-shadow:none;border:none}}
+</style>
+</head>
+<body>
+<header class="doc-top"><div class="in"><b><img class="logo-w" src="../prototype/assets/logo.svg" alt="Techhomes" style="height:24px;width:auto">· Specs</b><a href="index.html" class=""><i class="ti ti-home"></i>Tổng quan</a><a href="01-yeu-cau.html" class=""><i class="ti ti-clipboard-list"></i>01 · Yêu cầu</a><a href="02-de-xuat.html" class=""><i class="ti ti-bulb"></i>02 · Đề xuất</a><a href="03-bao-gia.html" class=""><i class="ti ti-receipt"></i>03 · Báo giá</a><a href="04-design-system.html" class=""><i class="ti ti-palette"></i>04 · Design system</a><a href="05-cau-hinh-vps.html" class=""><i class="ti ti-server"></i>05 · Cấu hình VPS</a><a href="06-cong-nghe.html" class="on"><i class="ti ti-stack-2"></i>06 · Công nghệ</a><a href="../prototype/index.html"><i class="ti ti-device-desktop"></i>Prototype</a></div></header>
+<main class="doc"><article class="panel guide">
+<h1>06 — Công nghệ sử dụng</h1>
+<p>Gom từ <a href="02-de-xuat.html">02 · Đề xuất</a>, <a href="05-cau-hinh-vps.html">05 · Cấu hình VPS</a> và <a href="../tai-lieu/index.html">Tài liệu chức năng</a>. Nguyên tắc: <strong>một ứng dụng, một server</strong>, dùng thứ miễn phí/đã có trước khi thêm dịch vụ mới.</p>
+
+<h2>1. Sơ đồ</h2>
+<pre>Khách ─► Cloudflare (DNS + CDN + SSL) ─► VPS 2 vCPU / 4GB · Ubuntu 24.04 · Docker Compose
+                                           ├─ Caddy 2         reverse proxy, SSL
+                                           ├─ Nuxt 4 / Node 22 website SSR + /admin + trang nhân viên + API
+                                           ├─ PostgreSQL 16   dữ liệu gốc, sổ kho chỉ ghi thêm
+                                           ├─ Meilisearch     tìm kiếm + bộ lọc (bản sao từ PostgreSQL)
+                                           └─ Ảnh WebP        3 cỡ 400/800/1600px, Cloudflare cache
+Chứng từ ─► hàng đợi ─► MISA AMIS Kế toán (API, kết quả về qua callback)
+Sự kiện  ─► Telegram (đơn mới, báo giá, lịch lắp, lỗi MISA)</pre>
+
+<h2>2. Công nghệ lõi</h2>
+<div class="table-scroll"><table class="data">
+<thead><tr><th>Lớp</th><th>Công nghệ</th><th>Dùng để</th><th>Vì sao chọn</th></tr></thead>
+<tbody>
+<tr><td>Ngôn ngữ</td><td>TypeScript · Vue 3</td><td>Toàn bộ website, quản trị, API</td><td>Một ngôn ngữ cho cả giao diện và server (đề xuất, tài liệu khác chưa ghi)</td></tr>
+<tr><td>Framework</td><td><strong>Nuxt 4</strong> (Node 22)</td><td>Website SSR, /admin 3 cổng (Bán hàng · Kho · Nhân sự), trang nhân viên, API</td><td>Một codebase, SSR tốt cho SEO. Nuxt 3 hết hỗ trợ 31/07/2026</td></tr>
+<tr><td>Cơ sở dữ liệu</td><td><strong>PostgreSQL 16</strong> (unaccent, pg_trgm)</td><td>Dữ liệu gốc: sản phẩm, đơn, kho, lắp đặt, chấm công, lương</td><td>Giao dịch chặt cho kho/tiền; pg_trgm làm tìm kiếm dự phòng</td></tr>
+<tr><td>Tìm kiếm</td><td><strong>Meilisearch</strong> v1.11</td><td>Tìm ~10.000 mã hàng, bộ lọc theo hãng/ngành, gõ không dấu</td><td>Nhẹ (1GB RAM), &lt; 50ms; hỏng thì dựng lại từ PostgreSQL trong ~1 phút</td></tr>
+<tr><td>Web server</td><td>Caddy 2</td><td>Reverse proxy, tự cấp SSL</td><td>Cấu hình ngắn, không phải gia hạn chứng chỉ tay</td></tr>
+<tr><td>Hạ tầng</td><td>VPS trong nước 2 vCPU · 4GB · 80GB NVMe, Ubuntu 24.04, Docker Compose</td><td>Chạy toàn bộ dịch vụ</td><td>~4 triệu/năm; đủ cho website + khối vận hành</td></tr>
+<tr><td>CDN · DNS</td><td>Cloudflare (gói miễn phí)</td><td>DNS, cache trang + ảnh, SSL, chặn bot cơ bản</td><td>Giảm tải VPS mùa khuyến mãi</td></tr>
+<tr><td>Ảnh</td><td>WebP, 3 cỡ</td><td>Ảnh sản phẩm</td><td>Nhẹ, cache ở Cloudflare</td></tr>
+<tr><td>Giao diện</td><td>Brand Kit 2.1: Montserrat + Be Vietnam Pro, Tabler Icons</td><td>Website và quản trị</td><td>Xem <a href="04-design-system.html">04 · Design system</a></td></tr>
+</tbody></table></div>
+
+<h2>3. Tích hợp bên ngoài</h2>
+<div class="table-scroll"><table class="data">
+<thead><tr><th>Dịch vụ</th><th>Dùng để</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><strong>MISA AMIS Kế toán</strong></td><td>Nhận chứng từ bán, nhập/xuất kho, thu tiền; xuất hoá đơn điện tử</td><td>Một chiều Techhomes → MISA. Hàng đợi, thử lại 5 lần, mã chứng từ làm khoá chống trùng, kết quả qua callback. Dự phòng: xuất Excel đúng mẫu MISA. Chờ xác nhận gói có API</td></tr>
+<tr><td>VietQR</td><td>Mã chuyển khoản có sẵn số tiền + mã đơn</td><td>Kế toán bấm “Đã nhận tiền” khi thấy tiền về</td></tr>
+<tr><td>Payoo / VNPay / MoMo</td><td>Thẻ, ví, trả góp 0%</td><td>Tuỳ chọn thêm, xem <a href="03-bao-gia.html">03 · Báo giá</a> mục 3</td></tr>
+<tr><td>Telegram Bot</td><td>Báo đơn mới, yêu cầu báo giá, lịch lắp, lỗi MISA, cảnh báo server</td><td>Mỗi việc về đúng nhóm</td></tr>
+<tr><td>Zalo · Messenger · gọi điện</td><td>Nút liên hệ dính màn hình; gửi báo giá PDF</td><td>Link, không cần API</td></tr>
+<tr><td>OTP qua SMS</td><td>Đăng nhập thợ/đại lý bằng số điện thoại</td><td>Đề xuất, chưa chốt nhà cung cấp</td></tr>
+<tr><td>Email</td><td>Gửi báo giá, nhận hoá đơn công ty</td><td>Chưa chốt nhà cung cấp</td></tr>
+<tr><td>Google (Search Console)</td><td>Sitemap tự sinh, schema Product, 301 từ link web cũ</td><td>Giữ thứ hạng của techhomes.vn</td></tr>
+<tr><td>UptimeRobot</td><td>Kiểm tra trang chủ + /api/health mỗi 5 phút</td><td>Miễn phí, báo Telegram/email</td></tr>
+<tr><td>Cloudflare R2 / Google Drive (rclone)</td><td>Lưu bản sao lưu ngoài máy chủ</td><td>pg_dump 01:30, giữ 7 bản hằng đêm + 4 bản hằng tuần</td></tr>
+</tbody></table></div>
+
+<h2>4. Bảo mật &amp; vận hành</h2>
+<ul>
+<li>SSH chỉ bằng key, tắt root; <code>ufw</code> mở 22/80/443; <code>fail2ban</code>; PostgreSQL và Meilisearch không mở ra Internet.</li>
+<li>Quản trị: email + mật khẩu, 2FA cho chủ, quản lý, kế toán; phân quyền theo vai trò; nhật ký thao tác không sửa được.</li>
+<li>Mã truy cập MISA, lương, tài khoản ngân hàng nhân viên: lưu mã hoá.</li>
+<li>Chấm công: chỉ khi ở Wi-Fi showroom hoặc trong bán kính 100 m (định vị).</li>
+<li>Mọi danh sách có Xuất Excel; nhập Excel cho sản phẩm, 301, kiểm kê, khấu trừ lương.</li>
+<li>Docker log giới hạn 10MB × 3 file mỗi dịch vụ.</li>
+</ul>
+
+<h2>5. Không dùng</h2>
+<ul>
+<li><strong>KiotViet / Sapo:</strong> đơn và kho quản lý ngay trong hệ thống Techhomes.</li>
+<li><strong>Elasticsearch / OpenSearch:</strong> cần ≥ 2GB RAM, quá nặng cho VPS 4GB. Typesense ngang Meilisearch nhưng cộng đồng nhỏ hơn.</li>
+</ul>
+
+<h2>6. Prototype hiện tại</h2>
+<p>HTML/CSS/JavaScript tĩnh, không build (<code>docs/prototype</code>): Tabler Icons qua CDN, SheetJS (xlsx) đọc bảng giá Excel trong <code>price-reader.js</code>, khoá xem bằng SHA-256 trong <code>gate.js</code>. Prototype chỉ để chốt giao diện; app thật viết lại bằng Nuxt 4.</p>
+</article></main>
+</body>
+</html>

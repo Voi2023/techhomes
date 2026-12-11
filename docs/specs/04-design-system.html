@@ -40,30 +40,30 @@ body{background:var(--bg)}
 </style>
 </head>
 <body>
-<header class="doc-top"><div class="in"><b><img class="logo-w" src="../prototype/assets/logo.svg" alt="Techhomes" style="height:24px;width:auto">· Specs</b><a href="index.html" class=""><i class="ti ti-home"></i>Tổng quan</a><a href="01-yeu-cau.html" class=""><i class="ti ti-clipboard-list"></i>01 · Yêu cầu</a><a href="02-de-xuat.html" class=""><i class="ti ti-bulb"></i>02 · Đề xuất</a><a href="03-bao-gia.html" class=""><i class="ti ti-receipt"></i>03 · Báo giá</a><a href="04-design-system.html" class="on"><i class="ti ti-palette"></i>04 · Design system</a><a href="05-cau-hinh-vps.html" class=""><i class="ti ti-server"></i>05 · Cấu hình VPS</a><a href="../prototype/index.html"><i class="ti ti-device-desktop"></i>Prototype</a></div></header>
+<header class="doc-top"><div class="in"><b><img class="logo-w" src="../prototype/assets/logo.svg" alt="Techhomes" style="height:24px;width:auto">· Specs</b><a href="index.html" class=""><i class="ti ti-home"></i>Tổng quan</a><a href="01-yeu-cau.html" class=""><i class="ti ti-clipboard-list"></i>01 · Yêu cầu</a><a href="02-de-xuat.html" class=""><i class="ti ti-bulb"></i>02 · Đề xuất</a><a href="03-bao-gia.html" class=""><i class="ti ti-receipt"></i>03 · Báo giá</a><a href="04-design-system.html" class="on"><i class="ti ti-palette"></i>04 · Design system</a><a href="05-cau-hinh-vps.html" class=""><i class="ti ti-server"></i>05 · Cấu hình VPS</a><a href="06-cong-nghe.html" class=""><i class="ti ti-stack-2"></i>06 · Công nghệ</a><a href="../prototype/index.html"><i class="ti ti-device-desktop"></i>Prototype</a></div></header>
 <main class="doc"><article class="panel guide">
 <h1>04 — Design system</h1>
 <blockquote>
-<p>Bản 27/11/2026. Giao diện dùng <strong>một bộ riêng của Techhomes</strong> (<code>techhomes.css</code>): màu đỏ và xám lấy từ logo TECHHOMES, font <strong>Be Vietnam Pro</strong>, phong cách tối giản học theo ponagar.co. Không phụ thuộc bộ giao diện bên ngoài.</p>
+<p>Bản 27/11/2026. Giao diện dùng <strong>một bộ riêng của Techhomes</strong> (<code>techhomes.css</code>): màu và font theo <strong>Brand Kit 2.1</strong> của Techhomes (Techhomes Red, Graphite, Tile Grey; <strong>Montserrat</strong> cho tiêu đề website, <strong>Be Vietnam Pro</strong> cho văn bản và trang quản trị), phong cách tối giản học theo ponagar.co. Không phụ thuộc bộ giao diện bên ngoài.</p>
 </blockquote>
 <h2>1. Logo</h2>
 <p><img src="../prototype/assets/logo.svg" alt="TECHHOMES — Home Solutions" style="height:48px;width:auto;margin:6px 0"></p>
 <ul>
-<li>Logo <strong>TECHHOMES / HOME SOLUTIONS</strong>: hình chữ L màu đỏ <strong>#FE321F</strong> ôm 4 ô vuông xám <strong>#798585</strong>, chữ TECHHOMES đỏ, dòng HOME SOLUTIONS màu chữ đậm. File <code>prototype/assets/logo.svg</code> (dạng vector, nét ở mọi cỡ).</li>
-<li>File hiện tại vẽ lại từ logo trên techhomes.vn để làm prototype. Bản thật cần <strong>file logo gốc dạng vector</strong> từ Techhomes (<em>cần Techhomes cung cấp</em>).</li>
+<li>Logo <strong>TECHHOMES / HOME SOLUTIONS</strong>: theo Brand Kit 2.1: hình chữ L đỏ <strong>#CE1126</strong> ôm ô vuông xám <strong>#6F7175</strong>, chữ màu Graphite <strong>#2B2B2B</strong>. File <code>prototype/assets/logo.svg</code> (vector, bản ngang).</li>
+<li>File lấy từ Brand Kit 2.1 Techhomes gửi.</li>
 <li><strong>Nền sáng</strong> (header website nền trắng, footer, hoá đơn, phiếu bảo hành): dùng logo màu nguyên bản.</li>
 <li><strong>Nền tối hoặc nền đỏ</strong> (bìa tài liệu, thanh trên tài liệu): thêm class <code>logo-w</code> để logo thành trắng. Menu quản trị nền tối đặt logo màu trên ô trắng nhỏ. Không đặt logo màu lên nền đỏ; không dùng <code>logo-w</code> trên nền trắng.</li>
-<li>Chiều cao gợi ý (logo ngang, tỉ lệ 4:1): header website 40px (điện thoại 32px), menu quản trị 30px, tiêu đề tài liệu 48px. Không kéo giãn, không đổi màu khác.</li>
+<li>Chiều cao gợi ý (logo ngang, tỉ lệ khoảng 7:1): header website 40px (điện thoại 32px), menu quản trị 30px, tiêu đề tài liệu 48px. Không kéo giãn, không đổi màu khác.</li>
 </ul>
 <h2>2. Màu</h2>
 <div class="table-scroll"><table class="data">
 <thead><tr><th>Biến</th><th>Giá trị</th><th>Dùng cho</th></tr></thead>
 <tbody>
-<tr><td><code>--brand</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--brand);vertical-align:-2px"></span> <strong>#DB2717</strong> (đỏ Techhomes)</td><td>Nút chính, link, nhãn giảm giá, mục đang chọn trong menu quản trị. Đậm hơn đỏ logo một chút để chữ trên nền trắng đủ tương phản</td></tr>
-<tr><td><code>--brand-logo</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--brand-logo);vertical-align:-2px"></span> #FE321F (đỏ đúng logo)</td><td>Chỉ cho mảng màu lớn (banner, dải dịch vụ); không dùng cho chữ nhỏ</td></tr>
+<tr><td><code>--brand</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--brand);vertical-align:-2px"></span> <strong>#CE1126</strong> (Techhomes Red)</td><td>Nút chính, link, nhãn giảm giá, mục đang chọn trong menu quản trị. Đủ tương phản cho chữ trên nền trắng</td></tr>
+<tr><td><code>--brand-logo</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--brand-logo);vertical-align:-2px"></span> #CE1126 (cùng <code>--brand</code>)</td><td>Giữ để tương thích; mảng màu lớn (banner, dải dịch vụ)</td></tr>
 <tr><td><code>--brand-dark</code> / <code>--brand-deeper</code> / <code>--brand-tint</code></td><td>tự suy từ <code>--brand</code></td><td>Hover, nền banner, nền nhạt</td></tr>
-<tr><td><code>--accent</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--accent);vertical-align:-2px"></span> #798585 (xám ô vuông logo)</td><td>Chi tiết trang trí (ô vuông logo), không dùng cho chữ nhỏ</td></tr>
-<tr><td><code>--ink</code></td><td>#282C34 (theo dòng HOME SOLUTIONS)</td><td>Chữ chính</td></tr>
+<tr><td><code>--accent</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--accent);vertical-align:-2px"></span> #6F7175 (Tile Grey)</td><td>Chi tiết trang trí (ô vuông logo), không dùng cho chữ nhỏ</td></tr>
+<tr><td><code>--ink</code></td><td>#2B2B2B (Graphite)</td><td>Chữ chính</td></tr>
 <tr><td><code>--muted</code></td><td>#6B7378</td><td>Chữ phụ, giá niêm yết gạch ngang</td></tr>
 <tr><td><code>--bg</code> / <code>--surface</code></td><td>#F7F7F5 (nền sáng trung tính) / #FFFFFF</td><td>Nền trang / thẻ, bảng</td></tr>
 <tr><td><code>--border</code> / <code>--gray-bg</code></td><td>#E6E6E2 / #EFEFEC</td><td>Đường kẻ mảnh, viền, nền chip</td></tr>
@@ -75,14 +75,14 @@ body{background:var(--bg)}
 <div class="table-scroll"><table class="data">
 <thead><tr><th>Biến</th><th>Font</th><th>Dùng cho</th></tr></thead>
 <tbody>
-<tr><td><code>--font-display</code></td><td><strong style="font-family:var(--font-display);font-size:17px">Be Vietnam Pro — Bếp từ Hafele, tay nâng Blum</strong></td><td>Toàn bộ website và trang quản trị; tiêu đề trong tài liệu</td></tr>
-<tr><td><code>--font-family</code></td><td>Be Vietnam Pro (dự phòng: Segoe UI / font hệ thống)</td><td>Đoạn văn, bảng, ô nhập</td></tr>
+<tr><td><code>--font-display</code></td><td><strong style="font-family:Montserrat,var(--font-display);font-size:17px">Montserrat — Bếp từ Hafele, tay nâng Blum</strong></td><td>Tiêu đề website (h1–h3). Trang quản trị và tài liệu dùng Be Vietnam Pro cho tiêu đề</td></tr>
+<tr><td><code>--font-family</code></td><td>Be Vietnam Pro (dự phòng: Segoe UI / font hệ thống)</td><td>Đoạn văn, bảng, ô nhập; toàn bộ trang quản trị</td></tr>
 </tbody>
 </table></div>
-<p><strong>Be Vietnam Pro</strong> là font ponagar.co đang dùng: chữ không chân, gọn, đọc rõ trên điện thoại, <strong>đủ dấu tiếng Việt</strong>, miễn phí trên Google Fonts, có nhiều độ đậm (300–800). Hợp với chữ in đậm không chân của logo. Logo giữ dạng hình (SVG), không gõ lại bằng font.</p>
+<p>Hai font theo Brand Kit 2.1, đều miễn phí trên Google Fonts. <strong>Be Vietnam Pro</strong>: chữ không chân, gọn, đọc rõ trên điện thoại, <strong>đủ dấu tiếng Việt</strong>, có nhiều độ đậm (300–800). Logo giữ dạng hình (SVG), không gõ lại bằng font.</p>
 <h2>4. Quy tắc</h2>
 <ol>
-<li>Thứ tự nạp CSS: <code>techhomes.css</code> → <code>shop.css</code> (website) hoặc <code>admin.css</code> (quản trị).</li>
+<li>Thứ tự nạp CSS: <code>techhomes.css</code> → <code>admin.css</code> (quản trị). Website dùng <code>web.css</code> riêng theo bản demo khách duyệt, cùng bộ màu.</li>
 <li><strong>Cấm hardcode mã màu</strong> trong trang; mọi màu dùng <code>var(--…)</code>. Đổi <code>--brand</code> là cả họ màu đỏ đổi theo.</li>
 <li>Không Tailwind/Bootstrap; icon Tabler (<code>ti ti-*</code>).</li>
 <li>Thành phần dùng chung trong <code>techhomes.css</code>: nút <code>.btn</code>, nhãn <code>.badge</code>, <code>.chip</code>, ô nhập <code>.field</code>, bảng <code>table.data</code>, <code>.panel</code>, <code>.stat-card</code>, <code>.tabs</code>, <code>.modal</code>, <code>.timeline</code>, <code>.toast</code>, khung quản trị <code>.app-shell</code>.</li>
