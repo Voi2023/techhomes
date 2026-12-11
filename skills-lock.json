@@ -154,6 +154,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "security-audit": {
+      "commit": "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6",
+      "computedHash": "8a2e0659c09343699f95adc83ce94ea6aa591031b1c05a4e7e858aabca4791a7",
+      "skillPath": "skills/security-audit/SKILL.md",
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github"
+    },
     "write-swift": {
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "computedHash": "749d1f94b66456cf3e985fe01a75afd70cceb238872a0eccc6ae25104ea9234a",
