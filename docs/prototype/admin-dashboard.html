@@ -34,7 +34,7 @@
     <header class="app-topbar">
       <div class="row-flex"><button class="menu-btn" aria-label="Mở menu" onclick="toggleSide()"><i class="ti ti-menu-2"></i></button><h1>Tổng quan · 27/11/2026</h1></div>
       <div class="row-flex">
-        <select id="fStore" aria-label="Chọn showroom" onchange="draw()"><option value="">Cả ba showroom</option></select>
+        <select id="fStore" aria-label="Chọn showroom hoặc kho" onchange="draw()"><option value="">Tất cả showroom, kho</option></select>
         <button class="btn btn-outline btn-sm" onclick="toast('Xuất Excel báo cáo bán hàng theo showroom đang chọn')"><i class="ti ti-file-spreadsheet"></i> Xuất Excel</button>
       </div>
     </header>
@@ -55,7 +55,7 @@
 
       <div class="grid-2">
         <div class="panel">
-          <h2><span><i class="ti ti-building-store"></i> Doanh thu hôm nay theo showroom</span></h2>
+          <h2><span><i class="ti ti-building-store"></i> Doanh thu hôm nay theo nơi bán</span></h2>
           <div id="byStore"></div>
           <h2 style="margin-top:18px"><span><i class="ti ti-route"></i> Theo kênh bán · tháng 11</span></h2>
           <div id="byChannel"></div>
@@ -102,7 +102,7 @@
 renderAdmin('admin-dashboard.html');
 document.getElementById('fStore').insertAdjacentHTML('beforeend', STORES.map((s, i) => `<option value="${i}">${s.name}</option>`).join(''));
 
-// Số theo từng showroom [Phú Nhuận, Q.10, Thủ Đức] — cộng lại khi chọn "Cả ba"
+// Số theo từng showroom [Phú Nhuận, Hòa Hưng, Kho Quận 9] — cộng lại khi chọn "Tất cả"
 const D = {
   revenue: [52480000, 27910000, 18250000],          // hôm nay, đơn Đã xuất kho (đã gồm VAT)
   exported: [5, 4, 2], ordersToday: [8, 5, 4], pending: [3, 2, 1], quotes: [2, 0, 1], installs: [2, 1, 1],
@@ -123,7 +123,7 @@ const TODO = [
   [2, 'Đơn từ chờ duyệt (nghỉ phép, đổi ca)', 'admin-attendance.html', -1, 'blue'],
 ];
 // [chỉ số PRODUCTS, kho thiếu, tồn, tối thiểu, gợi ý]
-const LOW = [[0, 0, 1, 3, 'Chuyển 2 từ Q.10'], [12, 2, 4, 10, 'Đặt NPP Blum 20 bộ'], [24, 1, 0, 2, 'Đặt Häfele 4 · có 1 đơn chờ hàng']];
+const LOW = [[0, 0, 1, 3, 'Chuyển 2 từ Hòa Hưng'], [12, 2, 4, 10, 'Đặt NPP Blum 20 bộ'], [24, 1, 0, 2, 'Đặt Häfele 4 · có 1 đơn chờ hàng']];
 // [chỉ số PRODUCTS, số lượng tháng 11]
 const TOP = [[0, 14], [24, 11], [12, 96], [5, 17], [4, 6]];
 
@@ -159,7 +159,7 @@ function draw() {
 
   document.getElementById('low').innerHTML = LOW.filter(l => n === '' || l[1] === n).map(([i, k, have, min, tip]) => { const p = PRODUCTS[i];
     return `<tr class="row-link" onclick="location.href='admin-stock.html'"><td><b class="mono">${sku(p)}</b><span class="sub-muted">${p.name}</span></td><td>${storeName(k)}</td><td class="right"><b style="color:var(--danger)">${have}</b> / ${min}</td><td><span class="chip">${tip}</span></td></tr>`; }).join('')
-    || '<tr><td colspan="4" class="empty-state">Showroom này không có mã dưới mức</td></tr>';
+    || '<tr><td colspan="4" class="empty-state">Nơi này không có mã dưới mức</td></tr>';
 }
 document.getElementById('links').innerHTML = ADMIN_NAV.flatMap(([, items]) => items).filter(x => x[2] !== 'admin-dashboard.html' && !x[2].includes('#'))
   .map(([ic, t, href]) => `<a href="${href}"><i class="ti ${ic}"></i>${t}</a>`).join('');

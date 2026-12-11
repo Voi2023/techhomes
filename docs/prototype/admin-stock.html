@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="../gate.js"></script>
-<title>Cổng Kho — Tồn kho 3 showroom (prototype)</title>
+<title>Cổng Kho — Tồn kho (prototype)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="assets/techhomes.css">
 <link rel="stylesheet" href="assets/admin.css">
@@ -23,10 +23,10 @@ table.data .mono{white-space:nowrap}
   <aside class="app-sidebar" id="side"></aside>
   <div class="app-main">
     <header class="app-topbar">
-      <div class="row-flex"><button class="menu-btn" onclick="toggleSide()" aria-label="Mở menu"><i class="ti ti-menu-2"></i></button><h1>Tồn kho 3 showroom</h1></div>
+      <div class="row-flex"><button class="menu-btn" onclick="toggleSide()" aria-label="Mở menu"><i class="ti ti-menu-2"></i></button><h1>Tồn kho</h1></div>
       <div class="row-flex">
         <select id="store" aria-label="Kho" class="input" style="padding:8px 10px" onchange="draw()">
-          <option value="">Tất cả kho</option><option value="0">Phú Nhuận</option><option value="1">Q.10</option><option value="2">Thủ Đức</option>
+          <option value="">Tất cả kho</option><option value="0">Phú Nhuận</option><option value="1">Hòa Hưng</option><option value="2">Quận 9</option>
         </select>
         <button class="btn btn-outline btn-sm" onclick="openCreateKK()"><i class="ti ti-clipboard-check"></i> Tạo phiếu kiểm kê</button>
         <button class="btn btn-primary btn-sm" onclick="toast('Mở phiếu nhập mua từ nhà phân phối')"><i class="ti ti-package-import"></i> Nhập hàng</button>
@@ -48,7 +48,7 @@ table.data .mono{white-space:nowrap}
         <div class="box-note">Tồn thực = số trong kho, kể cả kệ trưng bày. Đang giữ = đã có đơn, chưa xuất kho. <b>Có thể bán = Tồn thực − Đang giữ</b>, web và showroom bán theo số này. Không sửa tay con số tồn: muốn đổi phải lập phiếu nhập, xuất hoặc kiểm kê. Hệ thống không cho tồn âm.</div>
         <div class="panel"><h2>Tồn hiện lên website</h2>
           <table class="data"><thead><tr><th>Có thể bán (cộng các kho bán online)</th><th>Web hiện</th></tr></thead><tbody>
-            <tr><td>Từ 3 trở lên</td><td>Còn hàng · có tại showroom Phú Nhuận, Thủ Đức</td></tr>
+            <tr><td>Từ 3 trở lên</td><td>Còn hàng · có tại Phú Nhuận, Quận 9</td></tr>
             <tr><td>1–2</td><td>Chỉ còn 2 sản phẩm</td></tr>
             <tr><td>0, mã cho đặt hàng</td><td>Đặt hàng · giao sau vài ngày <span class="badge amber">thời gian chờ Techhomes xác nhận</span></td></tr>
             <tr><td>0, mã ngừng kinh doanh</td><td>Tạm hết · nhận tin khi có hàng · gợi ý mã thay thế</td></tr>
@@ -61,7 +61,7 @@ table.data .mono{white-space:nowrap}
         <div class="panel" style="padding:6px 8px"><div class="table-scroll"><table class="data wide">
           <thead><tr><th>Sản phẩm</th><th>Kho</th><th class="num">Có thể bán</th><th class="num">Tối thiểu</th><th class="num">Đang về</th><th>Gợi ý</th><th></th></tr></thead>
           <tbody id="low"></tbody></table></div></div>
-        <div class="box-note">Mỗi sáng 8:00 hệ thống gửi Telegram danh sách mã dưới mức tối thiểu. Mã bán chạy: gợi ý số cần đặt nhà phân phối, tính cả đơn đang chờ hàng về. Showroom này thiếu mà showroom khác còn: gợi ý phiếu chuyển kho. Đơn <i>Chờ hàng về</i> quá ngày hẹn với khách: báo bán hàng gọi khách (hiện tại: TH-20479 hẹn 01/12, chưa quá hạn).</div>
+        <div class="box-note">Mỗi sáng 8:00 hệ thống gửi Telegram danh sách mã dưới mức tối thiểu. Mã bán chạy: gợi ý số cần đặt nhà phân phối, tính cả đơn đang chờ hàng về. Kho này thiếu mà kho khác còn: gợi ý phiếu chuyển kho. Đơn <i>Chờ hàng về</i> quá ngày hẹn với khách: báo bán hàng gọi khách (hiện tại: TH-20479 hẹn 01/12, chưa quá hạn).</div>
       </section>
 
       <section class="tabpane" id="t-kiem-ke">
@@ -75,12 +75,12 @@ table.data .mono{white-space:nowrap}
         <div class="panel" style="padding:6px 8px"><div class="table-scroll"><table class="data wide">
           <thead><tr><th>Kho</th><th>Địa chỉ</th><th>Phụ trách</th><th>Mã kho MISA</th><th>Bán online</th><th>Bán tại showroom</th></tr></thead>
           <tbody>
-            <tr><td><b>Phú Nhuận</b><span class="sub-muted">Trụ sở</span></td><td>132 Nguyễn Trọng Tuyển, Phú Nhuận</td><td>Ngọc Trâm</td><td class="mono">KHO-PN</td><td><span class="badge green">Có · ưu tiên 1</span></td><td>Có</td></tr>
-            <tr><td><b>Quận 10</b><span class="sub-muted">CN1</span></td><td>283/57 Cách Mạng Tháng Tám, P.12, Q.10</td><td>Văn Tài</td><td class="mono">KHO-Q10</td><td><span class="badge green">Có · ưu tiên 2</span></td><td>Có</td></tr>
-            <tr><td><b>Thủ Đức</b><span class="sub-muted">CN2</span></td><td>17 B3 Khu Đông Tăng Long, Thủ Đức</td><td>Hoàng Long <span class="sub-muted">kiêm kho</span></td><td class="mono">KHO-TD</td><td><span class="badge green">Có · ưu tiên 3</span></td><td>Có</td></tr>
+            <tr><td><b>Phú Nhuận</b><span class="sub-muted">Trụ sở</span></td><td>132 Nguyễn Trọng Tuyển, phường Phú Nhuận</td><td>Ngọc Trâm</td><td class="mono">KHO-PN</td><td><span class="badge green">Có · ưu tiên 1</span></td><td>Có</td></tr>
+            <tr><td><b>Hòa Hưng</b><span class="sub-muted">Showroom</span></td><td>283/57 Cách Mạng Tháng Tám, phường Hòa Hưng</td><td>Văn Tài</td><td class="mono">KHO-HH</td><td><span class="badge green">Có · ưu tiên 2</span></td><td>Có</td></tr>
+            <tr><td><b>Quận 9</b><span class="sub-muted">Kho giao nhận</span></td><td>Số 17 Đường B3, KĐT Đông Tăng Long, phường Long Phước</td><td>Hoàng Long <span class="sub-muted">kiêm kho</span></td><td class="mono">KHO-Q9</td><td><span class="badge green">Có · ưu tiên 3</span></td><td>Không · không tiếp khách</td></tr>
             <tr><td><b>Hàng lỗi · chờ gửi hãng</b></td><td class="muted">Kho trên sổ, không phải địa điểm</td><td>Ngọc Trâm</td><td class="mono">KHO-LOI</td><td><span class="badge gray">Không</span></td><td>—</td></tr>
           </tbody></table></div></div>
-        <div class="box-note">Mỗi showroom là một kho, có kho tổng riêng hay không, thứ tự ưu tiên xuất cho đơn web: <span class="badge amber">chờ Techhomes xác nhận</span>. Kho không bán online thì tồn ở đó không cộng vào số trên web. Thêm kho mới chỉ chủ làm được; kho đã có phiếu không xoá, chỉ ngừng dùng.</div>
+        <div class="box-note">2 showroom và kho Quận 9, mỗi nơi một kho; thứ tự ưu tiên xuất cho đơn web: <span class="badge amber">chờ Techhomes xác nhận</span>. Kho không bán online thì tồn ở đó không cộng vào số trên web. Thêm kho mới chỉ chủ làm được; kho đã có phiếu không xoá, chỉ ngừng dùng.</div>
         <div class="panel"><h2>Tồn đầu kỳ <span class="badge green">Đã chốt 01/11/2026 · Minh Thư</span></h2>
           <p class="muted" style="margin:0">Kiểm đếm từng kho → điền file Excel mẫu (mã hàng · số lượng · kho · serial) → tải lên, hệ thống báo mã không tồn tại, serial trùng → quản lý bấm Chốt. Sau đó mọi thay đổi tồn phải qua phiếu. Kế toán nhập cùng số vào MISA.</p>
         </div>

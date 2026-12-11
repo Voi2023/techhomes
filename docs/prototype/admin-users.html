@@ -117,7 +117,7 @@ function drawAcc() {
     <tr class="row-link" onclick="openUser(${i})">
       <td><b>${u.name}</b><span class="sub-muted">${u.email} · ${u.id}</span></td>
       <td>${u.role}</td>
-      <td>${u.stores.length === 3 ? 'Cả ba showroom' : u.stores.map(storeName).join(', ')}</td>
+      <td>${u.stores.length === 3 ? 'Tất cả' : u.stores.map(storeName).join(', ')}</td>
       <td>${portalChips(u.role)}</td>
       <td>${u.tfa ? '<span class="badge green">Bật</span>' : P2FA.includes(u.role) ? '<span class="badge red">Bắt buộc</span>' : '<span class="badge gray">Tắt</span>'}</td>
       <td>${u.last}</td>

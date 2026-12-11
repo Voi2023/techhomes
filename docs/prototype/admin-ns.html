@@ -91,13 +91,13 @@ const PROFILE = {
   NV11: ['0907 615 302', '05/2020', 'Lương tháng', 10000000, 'Vietcombank ••• 9150', 'Đã duyệt · iPhone 15'],
 };
 const NOW = { NV01: ['07:52', 'Đúng giờ', 'green'], NV02: ['08:09', 'Trễ 9 phút', 'amber'], NV05: ['07:58', 'Đúng giờ', 'green'], NV11: ['08:01', 'Đúng giờ', 'green'], NV03: ['—', 'Nghỉ phép', 'blue'], NV06: ['07:55', 'Đúng giờ', 'green'], NV04: ['—', 'Ca chiều 14:00', 'gray'], NV07: ['07:45', 'Đúng giờ', 'green'], NV08: ['08:42', 'Công trình Q.3', 'blue'], NV09: ['08:20', 'Ngoài điểm · chờ duyệt', 'amber'], NV10: ['08:15', 'Công trình Thủ Đức', 'blue'] };
-const LOCS = [['Showroom Phú Nhuận', ['NV01', 'NV02', 'NV05', 'NV11']], ['Chi nhánh Quận 10', ['NV03', 'NV06']], ['Chi nhánh Thủ Đức', ['NV04']], ['Tổ lắp đặt', ['NV07', 'NV08', 'NV09', 'NV10']]];
+const LOCS = [['Showroom Phú Nhuận', ['NV01', 'NV02', 'NV05', 'NV11']], ['Showroom Hòa Hưng', ['NV03', 'NV06']], ['Kho Quận 9', ['NV04']], ['Tổ lắp đặt', ['NV07', 'NV08', 'NV09', 'NV10']]];
 const PEND = [
   { type: 'Nghỉ phép', id: 'NV05', day: '03/12', what: 'Khám sức khoẻ định kỳ · còn 12 ngày phép', st: 'Chờ duyệt' },
   { type: 'Đổi ca', id: 'NV02', day: '01/12', what: 'Đổi ca sáng với Minh Thư · cả hai đã đồng ý', st: 'Chờ duyệt' },
   { type: 'Ứng lương', id: 'NV09', day: '26/11', what: '1.500.000đ · đóng học phí cho con · tối đa 4.640.000đ', st: 'Chờ duyệt' },
   { type: 'Đi trễ có lý do', id: 'NV02', day: '27/11', what: 'Giao catalogue cho khách BG-0315 trên đường tới', st: 'Chờ duyệt' },
-  { type: 'Chấm công ngoài điểm', id: 'NV09', day: '27/11', what: 'Lấy hàng tại kho Q.10 trước khi đi lắp · có ảnh', st: 'Chờ duyệt' },
+  { type: 'Chấm công ngoài điểm', id: 'NV09', day: '27/11', what: 'Lấy hàng tại kho Hòa Hưng trước khi đi lắp · có ảnh', st: 'Chờ duyệt' },
   { type: 'Quên chấm', id: 'NV06', day: '26/11', what: 'Quên bấm Ra ca, về lúc 17:10', st: 'Chờ duyệt' },
   { type: 'Tăng ca', id: 'NV04', day: '28/11', what: 'Bàn giao 20 bộ AVENTOS cho Nội thất An Phát', st: 'Chờ duyệt' },
 ];
@@ -109,7 +109,7 @@ function draw() {
   document.getElementById('stats').innerHTML = [
     ['Đi làm hôm nay', `${w}/${PEOPLE.length}`, '2 thợ đang ở công trình'],
     ['Đi trễ', 1, 'Quốc Bảo · 9 phút'],
-    ['Nghỉ phép', 1, 'Thanh Vy · Q.10'],
+    ['Nghỉ phép', 1, 'Thanh Vy · Hòa Hưng'],
     ['Chờ duyệt', n, `${PEND.filter(p => p.st === 'Chờ duyệt' && p.type === 'Ứng lương').length} ứng lương · còn lại đơn từ`, n ? 'bad' : ''],
     ['Quỹ lương tháng 11 dự kiến', '≈ 121,8 tr', 'Tạm tính đến 27/11 · tháng 10: 120,3 tr'],
   ].map(([l, v, t, c]) => `<div class="stat-card ${c || ''}"><div class="label">${l}</div><div class="value">${v}</div><div class="kpi-trend">${t}</div></div>`).join('');

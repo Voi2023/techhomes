@@ -35,7 +35,7 @@
       <div class="toolbar">
         <input type="search" placeholder="Tìm mã đơn, tên khách, số điện thoại…">
         <select><option>Mọi kênh bán</option><option>Website</option><option>Showroom</option><option>Báo giá nhà thầu</option><option>Zalo / điện thoại</option></select>
-        <select><option>Mọi kho</option><option>Phú Nhuận</option><option>Quận 10</option><option>Thủ Đức</option></select>
+        <select><option>Mọi kho</option><option>Phú Nhuận</option><option>Hòa Hưng</option><option>Quận 9</option></select>
         <input type="date" value="2026-11-26">
       </div>
 
@@ -73,13 +73,13 @@ const NEXT = { 'Chờ xác nhận': 'Xác nhận đơn', 'Đã xác nhận': 'Ch
 // [mã, khách, sđt, sp idx, sl, kênh, thanh toán, trạng thái, kho, misa, ghi chú]
 const ORDERS = [
   ['TH-20482', 'Nguyễn Minh Khoa', '0903 ••• 218', 0, 1, 'Website', 'COD', 'Chờ xác nhận', 'Phú Nhuận', 'Chưa đến lúc', 'Kèm lắp đặt · mua thêm hút mùi'],
-  ['TH-20481', 'Trần Thu Hà', '0912 ••• 640', 24, 1, 'Website', 'VietQR · đã nhận', 'Chờ xác nhận', 'Quận 10', 'Chưa đến lúc', 'Kèm lắp đặt khóa'],
-  ['TH-20480', 'Cty TNHH Nội thất An Phát', 'MST 0315•••', 12, 20, 'Báo giá nhà thầu', 'Công nợ 30 ngày', 'Đã xác nhận', 'Thủ Đức', 'Chưa đến lúc', 'Từ báo giá BG-0312 · giá nhóm nhà thầu'],
+  ['TH-20481', 'Trần Thu Hà', '0912 ••• 640', 24, 1, 'Website', 'VietQR · đã nhận', 'Chờ xác nhận', 'Hòa Hưng', 'Chưa đến lúc', 'Kèm lắp đặt khóa'],
+  ['TH-20480', 'Cty TNHH Nội thất An Phát', 'MST 0315•••', 12, 20, 'Báo giá nhà thầu', 'Công nợ 30 ngày', 'Đã xác nhận', 'Quận 9', 'Chưa đến lúc', 'Từ báo giá BG-0312 · giá nhóm nhà thầu'],
   ['TH-20479', 'Lê Hoàng Nam', '0988 ••• 102', 2, 1, 'Zalo / điện thoại', 'Cọc 2.000.000đ', 'Chờ hàng về', '—', 'Chưa đến lúc', 'Đặt từ Häfele · dự kiến về 01/12'],
   ['TH-20478', 'Võ Thị Mai', '0977 ••• 305', 4, 1, 'Website', 'COD', 'Đang chuẩn bị', 'Phú Nhuận', 'Chưa đến lúc', 'Kèm lắp đặt · ghi serial khi xuất'],
-  ['TH-20477', 'Khách lẻ', '—', 29, 1, 'Showroom Q.10', 'Thẻ · đã thu', 'Hoàn tất', 'Quận 10', 'Đã gửi · chờ MISA', ''],
+  ['TH-20477', 'Khách lẻ', '—', 29, 1, 'Showroom Hòa Hưng', 'Thẻ · đã thu', 'Hoàn tất', 'Hòa Hưng', 'Đã gửi · chờ MISA', ''],
   ['TH-20476', 'Phạm Quốc Huy', '0935 ••• 771', 18, 1, 'Website', 'Chuyển khoản · đã nhận', 'Đã lắp đặt', 'Phú Nhuận', 'MISA đã nhận', 'Kèm lắp đặt · xuất hoá đơn công ty'],
-  ['TH-20471', 'Đặng Ngọc Hân', '0909 ••• 552', 27, 1, 'Website', 'COD', 'Đã xuất kho', 'Thủ Đức', 'Lỗi', 'Mã hàng mới tạo hôm nay'],
+  ['TH-20471', 'Đặng Ngọc Hân', '0909 ••• 552', 27, 1, 'Website', 'COD', 'Đã xuất kho', 'Quận 9', 'Lỗi', 'Mã hàng mới tạo hôm nay'],
   ['TH-20468', 'Bùi Thanh Tâm', '0918 ••• 437', 5, 1, 'Showroom Phú Nhuận', 'Tiền mặt · đã thu', 'Hoàn tất', 'Phú Nhuận', 'MISA đã nhận', ''],
   ['TH-20465', 'Hồ Gia Bảo', '0966 ••• 819', 34, 1, 'Website', 'COD', 'Đã huỷ', '—', 'Không gửi', 'Khách đổi ý trước khi xuất'],
 ];

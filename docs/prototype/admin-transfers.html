@@ -27,7 +27,7 @@ table.data .mono{white-space:nowrap}
       <div class="row-flex"><button class="menu-btn" onclick="toggleSide()" aria-label="Mở menu"><i class="ti ti-menu-2"></i></button><h1>Chuyển kho</h1></div>
       <div class="row-flex">
         <select id="store" aria-label="Kho đang làm việc" class="input" style="padding:8px 10px" onchange="draw()">
-          <option value="">Tất cả kho</option><option value="0">Phú Nhuận</option><option value="1">Q.10</option><option value="2">Thủ Đức</option>
+          <option value="">Tất cả kho</option><option value="0">Phú Nhuận</option><option value="1">Hòa Hưng</option><option value="2">Quận 9</option>
         </select>
         <button class="btn btn-outline btn-sm" onclick="toast('Xuất Excel báo cáo chuyển kho tháng 11 cho kế toán')"><i class="ti ti-file-spreadsheet"></i> Báo cáo tháng</button>
         <button class="btn btn-primary btn-sm" onclick="openNew()"><i class="ti ti-plus"></i> Tạo phiếu chuyển</button>
@@ -97,7 +97,7 @@ function openT(id) {
       <div><span class="muted" style="font-size:12px">KHO ĐẾN</span><br><b>${STORES[t.to].name}</b><span class="sub-muted">${t.rcv ? 'Nhận: ' + t.rcv : 'Chưa nhận'}</span></div></div>
     <table class="data"><thead><tr><th>Sản phẩm</th><th class="right">Gửi</th><th class="right">Thực nhận</th><th>Serial</th><th class="right">Chênh</th></tr></thead><tbody>${rows}</tbody></table>
     ${going ? '<p class="muted" style="font-size:12.5px">Kho đến đếm, quét serial. Nhận đủ thì giữ nguyên số; nhận thiếu thì sửa số thực nhận, phần chênh sẽ treo chờ quản lý.</p>' : ''}
-    ${t.st === 'Lệch' ? '<div class="box-note">Phần thiếu đang treo trên phiếu, chưa cộng vào kho nào. Quản lý tìm lại hoặc lập phiếu huỷ. Kiểm kê KK-2511-02 ở Q.10 cũng ghi lệch 1 bản lề CLIP top.</div>' : ''}
+    ${t.st === 'Lệch' ? '<div class="box-note">Phần thiếu đang treo trên phiếu, chưa cộng vào kho nào. Quản lý tìm lại hoặc lập phiếu huỷ. Kiểm kê KK-2511-02 ở Hòa Hưng cũng ghi lệch 1 bản lề CLIP top.</div>' : ''}
     <div class="actions"><button class="btn btn-outline" onclick="closeModal('dlg')">Đóng</button>${act}</div>`);
 }
 function setSt(id, st) {

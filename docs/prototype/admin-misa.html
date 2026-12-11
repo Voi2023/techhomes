@@ -44,7 +44,7 @@
         </div>
         <div class="panel" style="padding:6px 8px">
           <div class="table-scroll"><table class="data wide">
-            <thead><tr><th>Chứng từ</th><th>Loại</th><th>Khách / NCC</th><th>Hàng</th><th class="right">Khách trả</th><th class="right">Chưa thuế · Thuế 8%</th><th>Showroom</th><th>Trạng thái</th></tr></thead>
+            <thead><tr><th>Chứng từ</th><th>Loại</th><th>Khách / NCC</th><th>Hàng</th><th class="right">Khách trả</th><th class="right">Chưa thuế · Thuế 8%</th><th>Kho</th><th>Trạng thái</th></tr></thead>
             <tbody id="rows"></tbody>
           </table></div>
         </div>
@@ -79,7 +79,7 @@
       <section data-tab="doisoat" hidden>
         <div class="toolbar">
           <select id="dDay" aria-label="Ngày đối soát" onchange="drawDoiSoat()"><option value="27">Hôm nay 27/11/2026 (đến 10:30)</option><option value="26">26/11/2026</option></select>
-          <select id="dStore" aria-label="Showroom" onchange="drawDoiSoat()"><option value="">Cả ba showroom</option></select>
+          <select id="dStore" aria-label="Kho" onchange="drawDoiSoat()"><option value="">Tất cả showroom, kho</option></select>
           <button class="btn btn-outline btn-sm" onclick="toast('Tải file đối soát COD của hãng vận chuyển: tự khớp theo mã vận đơn, dòng lệch hiện riêng')"><i class="ti ti-truck-delivery"></i> Tải file đối soát COD</button>
         </div>
         <div class="panel"><h2><span><i class="ti ti-scale"></i> Xuất kho · sang MISA · thu tiền</span><span class="muted" style="font-size:12.5px">Mỗi sáng 8:00 gửi Telegram nhóm Kế toán tóm tắt ngày hôm trước</span></h2>
@@ -140,15 +140,15 @@
 renderAdmin('admin-misa.html');
 
 const MS = { 'Chờ gửi': 'gray', 'Đã gửi · chờ MISA': 'amber', 'MISA đã nhận': 'green', 'Lỗi': 'red', 'Đã rút lại': 'gray' };
-const KHO = ['KHO-PN', 'KHO-Q10', 'KHO-TD'];
+const KHO = ['KHO-PN', 'KHO-HH', 'KHO-Q9'];
 const VAT = 0.08;
 // Chứng từ: c mã, t loại, who khách/NCC, mst, ch kênh, pay thanh toán, paid đã thu, s showroom, by người bán, l dòng [idx PRODUCTS | mã phí, sl, đơn giá (mặc định giá bán), tên phí], time, st, err, date
 const DOCS = [
-  { c: 'TH-20477', t: 'Bán hàng', who: 'Khách lẻ', ch: 'Showroom Q.10', pay: 'Thẻ · đã thu', paid: 1, s: 1, by: 'NV03', l: [[29, 1]], time: '10:12', st: 'Đã gửi · chờ MISA', date: '27/11' },
+  { c: 'TH-20477', t: 'Bán hàng', who: 'Khách lẻ', ch: 'Showroom Hòa Hưng', pay: 'Thẻ · đã thu', paid: 1, s: 1, by: 'NV03', l: [[29, 1]], time: '10:12', st: 'Đã gửi · chờ MISA', date: '27/11' },
   { c: 'PN-0091', t: 'Mua hàng', who: 'Häfele Việt Nam', mst: '0302•••418', ch: 'Nhập mua', pay: 'Công nợ NCC', s: 0, by: 'NV05', l: [[0, 4, 11200000], [27, 6, 9850000]], time: '10:05', st: 'Đã gửi · chờ MISA', date: '27/11' },
   { c: 'TH-20476', t: 'Bán hàng', who: 'Phạm Quốc Huy', mst: '0316•••205 (hoá đơn công ty)', ch: 'Website', pay: 'Chuyển khoản · đã nhận', paid: 1, s: 0, by: 'NV01', l: [[18, 1]], time: '09:41', st: 'MISA đã nhận', date: '27/11' },
   { c: 'TH-20471', t: 'Bán hàng', who: 'Đặng Ngọc Hân', ch: 'Website', pay: 'COD · chờ hãng vận chuyển', paid: 0, s: 2, by: 'NV04', l: [[27, 1]], time: '09:58', st: 'Lỗi', err: 'Mã hàng 499.21.224 chưa có bên MISA', date: '27/11' },
-  { c: 'TH-20470', t: 'Bán hàng', who: 'Lý Thanh Trúc', ch: 'Showroom Q.10', pay: 'VietQR · đã nhận', paid: 1, s: 1, by: 'NV03', l: [[24, 1]], time: '09:30', st: 'MISA đã nhận', date: '27/11' },
+  { c: 'TH-20470', t: 'Bán hàng', who: 'Lý Thanh Trúc', ch: 'Showroom Hòa Hưng', pay: 'VietQR · đã nhận', paid: 1, s: 1, by: 'NV03', l: [[24, 1]], time: '09:30', st: 'MISA đã nhận', date: '27/11' },
   { c: 'TH-20469', t: 'Bán hàng', who: 'Trương Văn Lộc', ch: 'Website', pay: 'COD · đã đối soát', paid: 1, s: 0, by: 'NV02', l: [[0, 1], [5, 1]], time: '09:12', st: 'MISA đã nhận', date: '27/11' },
   { c: 'TH-20468', t: 'Bán hàng', who: 'Bùi Thanh Tâm', ch: 'Showroom Phú Nhuận', pay: 'Tiền mặt · đã thu', paid: 1, s: 0, by: 'NV02', l: [[5, 1]], time: '08:55', st: 'MISA đã nhận', date: '27/11' },
   { c: 'TH-20466', t: 'Bán hàng', who: 'Cty TNHH Nội thất An Phát', mst: '0315•••872', ch: 'Báo giá nhà thầu BG-0309', pay: 'Công nợ 30 ngày', paid: 0, s: 2, by: 'NV04', l: [[12, 8, 3109428], [17, 40, 92813]], time: '08:40', st: 'MISA đã nhận', date: '27/11' },
@@ -211,7 +211,7 @@ function openDoc(i) {
     <div class="row-flex" style="justify-content:space-between"><h3 class="mono" style="margin:0">${d.c}</h3><span class="badge ${MS[d.st]}">${d.st}</span></div>
     <p class="sub">Chứng từ ${d.t.toLowerCase()} · ${d.ch} · ${d.date}/2026 ${d.time}</p>
     <div class="kv"><span class="muted">Khách / NCC</span><span>${d.who}${d.mst ? ` · MST ${d.mst}` : ''}${d.who === 'Khách lẻ' ? ' · mã MISA KHACHLE' : ''}</span>
-      <span class="muted">Thanh toán</span><span>${d.pay}</span><span class="muted">Showroom</span><span>${STORES[d.s].name} · kho <span class="mono">${KHO[d.s]}</span></span><span class="muted">Người lập</span><span>${staff(d.by).name}</span></div>
+      <span class="muted">Thanh toán</span><span>${d.pay}</span><span class="muted">Kho</span><span>${STORES[d.s].name} · kho <span class="mono">${KHO[d.s]}</span></span><span class="muted">Người lập</span><span>${staff(d.by).name}</span></div>
     <div class="table-scroll" style="margin:12px 0"><table class="data"><thead><tr><th>Mã hàng</th><th>Tên</th><th>ĐVT</th><th class="right">SL</th><th class="right">Đơn giá chưa thuế</th><th class="right">Thành tiền chưa thuế</th><th class="right">Thuế 8%</th><th>Kho</th></tr></thead><tbody>
       ${L.map(x => `<tr><td class="mono" ${err && d.err.includes(x.code) ? 'style="color:var(--danger)"' : ''}>${x.code}</td><td>${x.name}</td><td>${x.unit}</td><td class="right">${x.q}</td><td class="right">${fmt(Math.round(x.net / x.q))}</td><td class="right">${fmt(x.net)}</td><td class="right">${fmt(x.tax)}</td><td class="mono">${KHO[d.s]}</td></tr>`).join('')}
       <tr><td colspan="5" class="right"><b>Tổng · khách trả ${fmt(sum(d, 'gross'))}</b></td><td class="right"><b>${fmt(sum(d, 'net'))}</b></td><td class="right"><b>${fmt(sum(d, 'tax'))}</b></td><td></td></tr>

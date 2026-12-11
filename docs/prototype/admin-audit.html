@@ -57,16 +57,16 @@ const LOG = [
   ['2026-11-27 09:47', 'NV01', 'Giá & bảng giá', 'Sửa giá bán', `${PRODUCTS[0].name} · ${sku(PRODUCTS[0])}`, [['Giá bán', '19.444.999đ', fmt(PRODUCTS[0].price)], ['Giá niêm yết', fmt(PRODUCTS[0].old), fmt(PRODUCTS[0].old)]], 'Theo bảng giá Häfele tháng 12'],
   ['2026-11-27 09:15', 'NV01', 'Giá & bảng giá', 'Sửa bảng giá nhóm', 'Nhóm Nhà thầu · thương hiệu Blum', [['Chiết khấu', '8%', '10%'], ['Hiệu lực', '—', 'Từ 27/11/2026']], 'Chủ đồng ý qua Zalo 26/11'],
   ['2026-11-26 17:30', 'NV01', 'Kho', 'Duyệt kiểm kê', `KK-1126 · Phú Nhuận · ${sku(PRODUCTS[32])}`, [[`Tồn ${PRODUCTS[32].name}`, '7', '6'], ['Chênh lệch', '—', '−1 · giá vốn 1.740.480đ']], 'Thiếu 1, chưa tìm thấy'],
-  ['2026-11-26 16:40', 'NV01', 'Đơn hàng', 'Huỷ đơn', 'TH-20465 · Hồ Gia Bảo', [['Trạng thái', 'Chờ xác nhận', 'Đã huỷ'], [`Giữ hàng ${PRODUCTS[34].name}`, '1 · Thủ Đức', '0 (đã nhả)'], ['MISA', 'Chưa đến lúc', 'Không gửi']], 'Khách đổi ý trước khi xuất'],
+  ['2026-11-26 16:40', 'NV01', 'Đơn hàng', 'Huỷ đơn', 'TH-20465 · Hồ Gia Bảo', [['Trạng thái', 'Chờ xác nhận', 'Đã huỷ'], [`Giữ hàng ${PRODUCTS[34].name}`, '1 · Quận 9', '0 (đã nhả)'], ['MISA', 'Chưa đến lúc', 'Không gửi']], 'Khách đổi ý trước khi xuất'],
   ['2026-11-26 15:05', 'NV05', 'Kho', 'Sửa serial', `TH-20476 · ${PRODUCTS[18].name}`, [['Số serial', 'GZ550-24A118', 'GZ550-24A181']], 'Gõ nhầm khi xuất kho, đã đối chiếu tem trên hộp'],
   ['2026-11-26 14:12', 'NV01', 'Đơn hàng', 'Duyệt giảm giá vượt mức', 'TH-20473 · Lương Gia Hưng', [['Giảm giá', '5% (mức nhóm Khách lẻ)', '8%'], ['Khách trả', '25.456.198đ', '24.652.318đ']], 'Quốc Bảo xin: khách mua 2 thiết bị bếp'],
-  ['2026-11-26 11:20', 'NV06', 'Kho', 'Xuất huỷ · điều chỉnh tồn', `Q.10 · ${sku(PRODUCTS[37])}`, [[`Tồn ${PRODUCTS[37].name}`, '3', '2']], 'Vỡ khi vận chuyển · chờ quản lý duyệt'],
+  ['2026-11-26 11:20', 'NV06', 'Kho', 'Xuất huỷ · điều chỉnh tồn', `Hòa Hưng · ${sku(PRODUCTS[37])}`, [[`Tồn ${PRODUCTS[37].name}`, '3', '2']], 'Vỡ khi vận chuyển · chờ quản lý duyệt'],
   ['2026-11-25 18:10', 'NV07', 'Lắp đặt', 'Sửa đơn giá công lắp đặt', 'Biểu phí · Lắp khóa điện tử', [['Công thợ', '350.000đ', '400.000đ'], ['Áp dụng', '—', 'Phiếu tạo từ 26/11']], 'Đồng bộ với mức công Thủ Đức'],
   ['2026-11-25 17:00', 'NV01', 'Lương & công', 'Sửa công', `${staff('NV08').name} · ngày 24/11`, [['Giờ vào', 'Không chấm', '08:00'], ['Công ngày', '0', '1']], 'Quên chấm, có phiếu lắp đặt LD-1179 lúc 08:30'],
   ['2026-11-25 16:00', 'NV00', 'Lương & công', 'Duyệt bảng lương', 'Bảng lương tháng 10/2026', [['Trạng thái', 'Chờ duyệt', 'Đã duyệt · đã chốt kỳ'], ['Tổng thực lĩnh', '—', '187.450.000đ · 12 người']], ''],
   ['2026-11-24 10:30', 'NV00', 'Tài khoản & quyền', 'Đổi quyền lẻ', `${staff('NV11').name} · Kế toán`, [['Xem giá nhập', 'Tắt', 'Bật'], ['Mở lại kỳ đã chốt', 'Tắt', 'Bật']], 'Để đối chiếu giá vốn cuối tháng'],
   ['2026-11-20 14:30', 'NV11', 'MISA', 'Đổi mã truy cập MISA', 'Kết nối MISA AMIS Kế toán', [['Mã truy cập', '••••a91c', '••••7e20'], ['Thử kết nối', '—', 'OK']], 'Mã cũ hết hạn'],
-  ['2026-10-31 18:00', 'NV00', 'Tài khoản & quyền', 'Khoá tài khoản', 'Thanh Phong · Bán hàng · Q.10', [['Trạng thái', 'Đang dùng', 'Đã khoá'], ['Phiên đăng nhập', '2 thiết bị', 'Đã đăng xuất hết']], 'Nghỉ việc 31/10/2026'],
+  ['2026-10-31 18:00', 'NV00', 'Tài khoản & quyền', 'Khoá tài khoản', 'Thanh Phong · Bán hàng · Hòa Hưng', [['Trạng thái', 'Đang dùng', 'Đã khoá'], ['Phiên đăng nhập', '2 thiết bị', 'Đã đăng xuất hết']], 'Nghỉ việc 31/10/2026'],
 ];
 const viDate = s => `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11)}`;
 

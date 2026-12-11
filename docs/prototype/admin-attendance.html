@@ -49,7 +49,7 @@
 
       <section id="v0">
         <div class="loc-grid" id="locs"></div>
-        <div class="box-note">Chỉ chấm được khi điện thoại ở <b>Wi-Fi showroom</b> hoặc trong <b>bán kính 100 m</b>. Mỗi người một điện thoại đã duyệt. Thợ đi thẳng công trình: Vào ca bằng nút Bắt đầu của phiếu lắp đặt đầu tiên (đề xuất) hoặc Chấm công ngoài điểm, chụp ảnh, chờ duyệt. Vào trễ quá 5 phút ghi <b>Trễ</b>. Quên ra ca: hệ thống tự đóng lúc hết ca, đánh dấu <b>Cần xác nhận</b>.</div>
+        <div class="box-note">Chỉ chấm được khi điện thoại ở <b>Wi-Fi showroom/kho</b> hoặc trong <b>bán kính 100 m</b>. Mỗi người một điện thoại đã duyệt. Thợ đi thẳng công trình: Vào ca bằng nút Bắt đầu của phiếu lắp đặt đầu tiên (đề xuất) hoặc Chấm công ngoài điểm, chụp ảnh, chờ duyệt. Vào trễ quá 5 phút ghi <b>Trễ</b>. Quên ra ca: hệ thống tự đóng lúc hết ca, đánh dấu <b>Cần xác nhận</b>.</div>
       </section>
 
       <section id="v1">
@@ -63,7 +63,7 @@
       <section id="v2">
         <div class="panel">
           <h2><span>Xếp ca tuần 30/11 – 06/12/2026</span>
-            <span class="row-flex"><select id="loc" aria-label="Điểm làm việc" onchange="draw()" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px"><option value="0">Showroom Phú Nhuận</option><option value="1">Chi nhánh Quận 10</option><option value="2">Chi nhánh Thủ Đức</option></select>
+            <span class="row-flex"><select id="loc" aria-label="Điểm làm việc" onchange="draw()" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px"><option value="0">Showroom Phú Nhuận</option><option value="1">Showroom Hòa Hưng</option><option value="2">Kho Quận 9</option></select>
             <button class="btn btn-primary btn-sm" onclick="toast('Đã công bố lịch tuần 30/11 – 06/12 · nhân viên nhận thông báo')"><i class="ti ti-speakerphone"></i> Công bố</button></span></h2>
           <div class="table-scroll"><table class="sc" id="roster"></table></div>
           <div id="gaps"></div>
@@ -102,9 +102,9 @@ const NOW = [
   ['NV01', '07:52', 'Đúng giờ', 'Wi-Fi showroom', 'green'], ['NV02', '08:09', 'Trễ 9 phút', 'Wi-Fi showroom', 'amber'], ['NV05', '07:58', 'Đúng giờ', 'Wi-Fi showroom', 'green'], ['NV11', '08:01', 'Đúng giờ', 'Wi-Fi showroom', 'green'],
   ['NV03', '—', 'Nghỉ phép', 'Đơn nghỉ phép đã duyệt', 'blue'], ['NV06', '07:55', 'Đúng giờ', 'Wi-Fi showroom · hôm qua quên ra ca', 'green'],
   ['NV04', '—', 'Chưa vào ca', 'Ca chiều 14:00', 'gray'],
-  ['NV07', '07:45', 'Đúng giờ', 'Wi-Fi Phú Nhuận', 'green'], ['NV08', '08:42', 'Ở công trình', 'Bắt đầu PL-2611-07 · Q.3', 'blue'], ['NV09', '08:20', 'Ngoài điểm · chờ duyệt', 'Ảnh + lý do: lấy hàng tại kho Q.10', 'amber'], ['NV10', '08:15', 'Ở công trình', 'Bắt đầu PL-2611-08 · Thủ Đức', 'blue'],
+  ['NV07', '07:45', 'Đúng giờ', 'Wi-Fi Phú Nhuận', 'green'], ['NV08', '08:42', 'Ở công trình', 'Bắt đầu PL-2611-07 · Q.3', 'blue'], ['NV09', '08:20', 'Ngoài điểm · chờ duyệt', 'Ảnh + lý do: lấy hàng tại kho Hòa Hưng', 'amber'], ['NV10', '08:15', 'Ở công trình', 'Bắt đầu PL-2611-08 · Thủ Đức', 'blue'],
 ];
-const LOCS = [['Showroom Phú Nhuận', ['NV01', 'NV02', 'NV05', 'NV11']], ['Chi nhánh Quận 10', ['NV03', 'NV06']], ['Chi nhánh Thủ Đức', ['NV04']], ['Tổ lắp đặt', ['NV07', 'NV08', 'NV09', 'NV10']]];
+const LOCS = [['Showroom Phú Nhuận', ['NV01', 'NV02', 'NV05', 'NV11']], ['Showroom Hòa Hưng', ['NV03', 'NV06']], ['Kho Quận 9', ['NV04']], ['Tổ lắp đặt', ['NV07', 'NV08', 'NV09', 'NV10']]];
 
 const DAYS = ['T2 30/11', 'T3 01/12', 'T4 02/12', 'T5 03/12', 'T6 04/12', 'T7 05/12', 'CN 06/12'];
 const REG = { NV01: ['', 'S', 'S', 'S', 'S', 'C', 'C'], NV02: ['C', '', 'C', 'C', 'S', 'S', 'S'], NV03: ['S', 'C', '', 'S', 'C', 'S', 'C'], NV04: ['C', 'S', 'C', '', 'S', 'C', 'S'] };
@@ -114,7 +114,7 @@ const REQS = [
   { type: 'Nghỉ phép', id: 'NV03', day: '27/11', why: 'Việc gia đình', eff: 'Bảng công ghi P · trừ 1 ngày phép', st: 'Đã duyệt' },
   { type: 'Nghỉ phép', id: 'NV05', day: '03/12', why: 'Khám sức khoẻ định kỳ', eff: 'Bảng công ghi P · trừ 1 ngày phép', st: 'Chờ duyệt' },
   { type: 'Đi trễ có lý do', id: 'NV02', day: '27/11', why: 'Đi giao catalogue cho khách BG-0315 trên đường tới', eff: 'Không tính phạt đi trễ', st: 'Chờ duyệt' },
-  { type: 'Chấm công ngoài điểm', id: 'NV09', day: '27/11', why: 'Lấy hàng tại kho Q.10 trước khi đi lắp · có ảnh', eff: 'Bổ sung giờ vào 08:20', st: 'Chờ duyệt' },
+  { type: 'Chấm công ngoài điểm', id: 'NV09', day: '27/11', why: 'Lấy hàng tại kho Hòa Hưng trước khi đi lắp · có ảnh', eff: 'Bổ sung giờ vào 08:20', st: 'Chờ duyệt' },
   { type: 'Quên chấm', id: 'NV06', day: '26/11', why: 'Quên bấm Ra ca, về lúc 17:10', eff: 'Bổ sung giờ ra 17:10', st: 'Chờ duyệt' },
   { type: 'Tăng ca', id: 'NV04', day: '28/11', why: 'Bàn giao 20 bộ AVENTOS cho Nội thất An Phát', eff: 'Giờ ngoài ca tính hệ số tăng ca', st: 'Chờ duyệt' },
   { type: 'Đổi ca', id: 'NV02', day: '01/12', why: 'Đổi ca sáng với Minh Thư · cả hai đã đồng ý', eff: 'Hai người đổi ca cho nhau', st: 'Chờ duyệt' },
@@ -127,7 +127,7 @@ function draw() {
   document.getElementById('stats').innerHTML = [
     ['Đang làm hôm nay', `${NOW.filter(n => n[1] !== '—').length}/${PEOPLE.length}`, '2 thợ đang ở công trình', 0],
     ['Đi trễ hôm nay', NOW.filter(n => n[2].startsWith('Trễ')).length, 'Quốc Bảo · 9 phút', 1],
-    ['Nghỉ phép', NOW.filter(n => n[2] === 'Nghỉ phép').length, 'Thanh Vy · Q.10', 0],
+    ['Nghỉ phép', NOW.filter(n => n[2] === 'Nghỉ phép').length, 'Thanh Vy · Hòa Hưng', 0],
     ['Đơn từ chờ duyệt', pend, 'Duyệt ở đây hoặc trên Telegram', 3, pend ? 'bad' : ''],
   ].map(([l, v, t, k, c]) => `<div class="stat-card ${c || ''}" onclick="tab=${k};draw()"><div class="label">${l}</div><div class="value">${v}</div><div class="kpi-trend">${t}</div></div>`).join('');
   document.getElementById('tabs').innerHTML = ['Hôm nay 27/11', 'Bảng công tháng', 'Xếp ca tuần tới', `Đơn từ (${pend})`].map((t, i) => `<button class="${i === tab ? 'active' : ''}" onclick="tab=${i};draw()">${t}</button>`).join('');

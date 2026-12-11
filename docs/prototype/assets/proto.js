@@ -8,9 +8,9 @@ const COMPANY = {
   legal: 'Tên pháp nhân & MST: chờ Techhomes cung cấp',
 };
 const STORES = [
-  { name: 'Showroom Phú Nhuận', short: 'Phú Nhuận', note: 'Trụ sở', addr: '132 Nguyễn Trọng Tuyển, Phú Nhuận, TP.HCM' },
-  { name: 'Chi nhánh Quận 10', short: 'Q.10', note: 'CN1', addr: '283/57 Cách Mạng Tháng Tám, P.12, Q.10, TP.HCM' },
-  { name: 'Chi nhánh Thủ Đức', short: 'Thủ Đức', note: 'CN2', addr: '17 B3 Khu Đông Tăng Long, Thủ Đức, TP.HCM' },
+  { name: 'Showroom Phú Nhuận', short: 'Phú Nhuận', note: 'Trụ sở', addr: '132 Nguyễn Trọng Tuyển, phường Phú Nhuận, TP.HCM' },
+  { name: 'Showroom Hòa Hưng', short: 'Hòa Hưng', note: 'Showroom', addr: '283/57 Cách Mạng Tháng Tám, phường Hòa Hưng, TP.HCM' },
+  { name: 'Kho Quận 9', short: 'Quận 9', note: 'Kho giao nhận', kho: true, addr: 'Số 17 Đường B3, KĐT Đông Tăng Long, phường Long Phước, TP.HCM' },
 ];
 
 const CATS = [

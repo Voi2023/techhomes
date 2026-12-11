@@ -1,5 +1,5 @@
 /* Dữ liệu mẫu dùng chung cho Cổng Kho: admin-kho, admin-stock, admin-picking, admin-transfers, admin-serials.
-   Nạp sau proto.js và admin.js. Kho = chỉ số STORES: 0 Phú Nhuận, 1 Q.10, 2 Thủ Đức. Hôm nay 27/11/2026. */
+   Nạp sau proto.js và admin.js. Kho = chỉ số STORES: 0 Phú Nhuận, 1 Hòa Hưng, 2 Kho Quận 9. Hôm nay 27/11/2026. */
 
 // Mã cần quản lý serial — đề xuất trong tài liệu, chờ Techhomes xác nhận. Phụ kiện nhỏ chỉ theo số lượng.
 const SERIAL_TYPES = ['Bếp từ', 'Máy hút mùi', 'Máy rửa chén', 'Lò nướng & vi sóng', 'Tủ lạnh & tủ rượu', 'Máy lọc nước'];
@@ -25,11 +25,11 @@ const onHand = (p, s) => avail(p, s) + held(p, s);   // Tồn thực = Có thể
 // Cảnh báo tồn thấp (Telegram 8:00): [id, kho, mức tối thiểu, gợi ý]
 const LOW = [
   [5, 0, 3, 'Đã đặt Häfele 5 chiếc (tính cả TH-20482 đang giữ) · về 28/11'],
-  [12, 0, 2, 'Chuyển 1 từ Q.10 (còn 3) · phiếu CK-2611-02 đang đi đường'],
+  [12, 0, 2, 'Chuyển 1 từ Hòa Hưng (còn 3) · phiếu CK-2611-02 đang đi đường'],
   [6, 2, 2, 'Chuyển 2 từ Phú Nhuận · phiếu nháp CK-2711-01'],
   [42, 2, 20, 'Đã đặt Blum 50 bộ · về 03/12'],
   [63, 1, 2, 'Chuyển 2 từ Phú Nhuận (còn 4)'],
-  [21, 2, 1, 'Chuyển 1 từ Q.10 (còn 3)'],
+  [21, 2, 1, 'Chuyển 1 từ Hòa Hưng (còn 3)'],
 ];
 
 // Hàng đợi xuất kho cho đơn, xếp theo ngày hẹn giao. lines: [id, SL, vị trí kệ]
@@ -62,7 +62,7 @@ const STOCKTAKES = [
 const SERIALS = [
   { sn: 'HF-B38C-24100417', pid: 12, st: 'Trong kho', s: 0, in: ['NK-1810-02', 'Häfele Việt Nam', '18/10/2026'] },
   { sn: 'HF-B38C-24100418', pid: 12, st: 'Trong kho', s: 0, in: ['NK-1810-02', 'Häfele Việt Nam', '18/10/2026'] },
-  { sn: 'HF-B38C-24100392', pid: 12, st: 'Đang đi đường', s: 1, in: ['NK-1810-02', 'Häfele Việt Nam', '18/10/2026'], note: 'CK-2611-02 · Q.10 → Phú Nhuận' },
+  { sn: 'HF-B38C-24100392', pid: 12, st: 'Đang đi đường', s: 1, in: ['NK-1810-02', 'Häfele Việt Nam', '18/10/2026'], note: 'CK-2611-02 · Hòa Hưng → Phú Nhuận' },
   ...[121, 122, 123, 124, 125].map(n => ({ sn: 'HF-F60EB-25030' + n, pid: 6, st: 'Trong kho', s: 0, in: ['NK-0211-01', 'Häfele Việt Nam', '02/11/2026'] })),
   { sn: 'HF-PP9100-25080041', pid: 8, st: 'Trong kho', s: 1, in: ['NK-0511-03', 'Häfele Việt Nam', '05/11/2026'] },
   { sn: 'HF-PP8100-25070212', pid: 20, st: 'Trong kho', s: 1, in: ['NK-2010-01', 'Häfele Việt Nam', '20/10/2026'], note: 'Nhận từ CK-2411-03' },

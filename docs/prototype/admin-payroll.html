@@ -90,7 +90,7 @@ const ADV = [
   { id: 'NV08', day: '15/10', amt: 2000000, why: 'Ứng giữa tháng', st: 'Đã chi' },
   { id: 'NV03', day: '12/10', amt: 1000000, why: 'Ứng giữa tháng', st: 'Đã chi' },
 ];
-const DEPT = [['Bán hàng · Phú Nhuận', ['NV01', 'NV02']], ['Bán hàng · Q.10', ['NV03']], ['Bán hàng · Thủ Đức', ['NV04']], ['Lắp đặt', ['NV07', 'NV08', 'NV09', 'NV10']], ['Kho', ['NV05', 'NV06']], ['Văn phòng', ['NV11']]];
+const DEPT = [['Bán hàng · Phú Nhuận', ['NV01', 'NV02']], ['Bán hàng · Hòa Hưng', ['NV03']], ['Bán hàng · Quận 9', ['NV04']], ['Lắp đặt', ['NV07', 'NV08', 'NV09', 'NV10']], ['Kho', ['NV05', 'NV06']], ['Văn phòng', ['NV11']]];
 
 const m = v => v ? (v < 0 ? `<span class="neg">−${fmt(-v)}</span>` : fmt(v)) : '<span class="muted">—</span>';
 const sum = f => ROWS.reduce((s, r) => s + f(r), 0);

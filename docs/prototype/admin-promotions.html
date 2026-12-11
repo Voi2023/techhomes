@@ -62,7 +62,7 @@ const PROMOS = [
   { code: '', name: 'Miễn phí lắp đặt khóa điện tử', type: 'install', val: 'Phí lắp 0đ', scope: 'Ngành hàng · Khóa điện tử', cond: 'Nội thành TP.HCM', start: '2026-11-15T00:00', end: '2026-12-15T23:59', used: 63, limit: 0, on: true, saved: 0 },
   { code: 'ZALO200', name: 'Giảm 200.000đ khách từ Zalo OA', type: 'amt', val: 200000, scope: 'Toàn đơn', cond: 'Đơn từ 3.000.000đ', start: '2026-11-01T00:00', end: '2026-12-31T23:59', used: 18, limit: 200, on: false, saved: 3600000 },
   { code: 'GIANGSINH1TR', name: 'Giáng sinh giảm 1.000.000đ', type: 'amt', val: 1000000, scope: 'Toàn đơn', cond: 'Đơn từ 20.000.000đ', start: '2026-12-15T00:00', end: '2026-12-25T23:59', used: 0, limit: 200, on: true, saved: 0 },
-  { code: 'KHAITRUONGTD', name: 'Khai trương chi nhánh Thủ Đức giảm 7%', type: 'pct', val: 7, scope: 'Toàn đơn · chỉ showroom Thủ Đức', cond: 'Mua tại showroom', start: '2026-10-01T00:00', end: '2026-10-31T23:59', used: 156, limit: 0, on: true, saved: 98400000 },
+  { code: 'KHAITRUONGHH', name: 'Khai trương showroom Hòa Hưng giảm 7%', type: 'pct', val: 7, scope: 'Toàn đơn · chỉ showroom Hòa Hưng', cond: 'Mua tại showroom', start: '2026-10-01T00:00', end: '2026-10-31T23:59', used: 156, limit: 0, on: true, saved: 98400000 },
 ];
 const status = p => !p.on ? 'Tạm dừng' : NOW < new Date(p.start) ? 'Sắp chạy' : NOW > new Date(p.end) ? 'Đã kết thúc' : 'Đang chạy';
 const dt = s => { const d = new Date(s); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}${d.getHours() || d.getMinutes() ? ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : ''}`; };

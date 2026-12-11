@@ -13,7 +13,7 @@ const ADMIN_NAV = [
 ];
 
 const KHO_NAV = [
-  ['Kho', [['ti-layout-dashboard', 'Tổng quan kho', 'admin-kho.html'], ['ti-packages', 'Tồn kho 3 showroom', 'admin-stock.html'], ['ti-package-export', 'Xuất kho cho đơn', 'admin-picking.html', '5'], ['ti-transfer', 'Chuyển kho', 'admin-transfers.html'], ['ti-barcode', 'Số serial', 'admin-serials.html']]],
+  ['Kho', [['ti-layout-dashboard', 'Tổng quan kho', 'admin-kho.html'], ['ti-packages', 'Tồn kho', 'admin-stock.html'], ['ti-package-export', 'Xuất kho cho đơn', 'admin-picking.html', '5'], ['ti-transfer', 'Chuyển kho', 'admin-transfers.html'], ['ti-barcode', 'Số serial', 'admin-serials.html']]],
 ];
 const NS_NAV = [
   ['Nhân sự', [['ti-layout-dashboard', 'Tổng quan nhân sự', 'admin-ns.html'], ['ti-clock-check', 'Chấm công', 'admin-attendance.html'], ['ti-coin', 'Hoa hồng & công lắp', 'admin-commission.html'], ['ti-cash', 'Bảng lương', 'admin-payroll.html']]],
@@ -26,7 +26,7 @@ const PORTALS = [
 const portalOf = page => PORTALS.find(p => p.nav.some(([, items]) => items.some(i => i[2] === page))) || PORTALS[2];
 
 /* Dữ liệu mẫu dùng chung cho các trang quản trị (tên người, mã đơn khớp nhau giữa các trang).
-   store = chỉ số trong STORES (proto.js): 0 Phú Nhuận, 1 Quận 10, 2 Thủ Đức */
+   store = chỉ số trong STORES (proto.js): 0 Showroom Phú Nhuận, 1 Showroom Hòa Hưng, 2 Kho Quận 9 (không tiếp khách) */
 const STAFF = [
   { id: 'NV01', name: 'Minh Thư', role: 'Quản lý showroom', store: 0 },
   { id: 'NV02', name: 'Quốc Bảo', role: 'Bán hàng', store: 0 },
@@ -42,7 +42,7 @@ const STAFF = [
   { id: 'NV00', name: 'Chủ Techhomes', role: 'Chủ', store: 0 },
 ];
 const staff = id => STAFF.find(s => s.id === id);
-const storeName = i => STORES[i].short;   // 'Phú Nhuận' | 'Q.10' | 'Thủ Đức'
+const storeName = i => STORES[i].short;   // 'Phú Nhuận' | 'Hòa Hưng' | 'Quận 9'
 
 /* Mở / đóng modal dùng chung: <div class="modal-overlay" id="..." style="display:none"> */
 function openModal(id, html) { const o = document.getElementById(id); if (html != null) o.querySelector('.modal').innerHTML = html; o.style.display = 'flex'; }

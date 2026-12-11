@@ -86,7 +86,7 @@ renderAdmin('admin-products.html');
 document.querySelector('.toolbar select').innerHTML = '<option>Mọi danh mục</option>' + CATS.map(c => `<option>${c.name}</option>`).join('');
 
 const UNMATCHED = [83, 3, 99];          // mã mới chưa có bên MISA (id sản phẩm)
-const stock = p => [['P.Nhuận', (p.id * 3) % 5], ['Q.10', (p.id * 7) % 9], ['T.Đức', p.id % 3]];
+const stock = p => [['P.Nhuận', (p.id * 3) % 5], ['H.Hưng', (p.id * 7) % 9], ['Q.9', p.id % 3]];
 let onlyBad = false;
 function pick(b) { onlyBad = b; document.getElementById('fMisa').value = b ? '1' : ''; draw(); }
 function draw() {

@@ -95,7 +95,7 @@
 
 <script>
 renderAdmin('admin-pos.html');
-document.getElementById('store').innerHTML = STORES.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
+document.getElementById('store').innerHTML = STORES.map((s, i) => s.kho ? '' : `<option value="${i}">${s.name}</option>`).join('');
 
 const stock = (p, s) => [(p.id * 3) % 5, (p.id * 7) % 9, p.id % 3][s];   // cùng số với trang Sản phẩm
 const needSerial = p => p.cat === 'khoa' || (p.cat === 'bep' && p.type !== 'Chậu & vòi rửa');
